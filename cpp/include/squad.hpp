@@ -2,6 +2,7 @@
 
 #include "side.hpp"
 #include <vector>
+#include <memory>
 
 namespace tbs
 {
@@ -12,18 +13,18 @@ class Field;
 class Squad
 {
 private:
-    std::vector<Unit*> m_units{};
+    std::vector<std::unique_ptr<Unit>> m_units{};
     Side m_side{};
-    Field* m_field{};
+    std::weak_ptr<Field> m_field{};
 
 public:
-    Squad(Side side, Field* field);
+    Squad(Side side, std::weak_ptr<Field> field);
     ~Squad();
 
-    [[nodiscard]] Unit* CreateUnit(int x, int y, int maxHealth, int attackDamage, double attackRange);
+    [[nodiscard]] Unit& CreateUnit(int x, int y, int maxHealth, int attackDamage, double attackRange);
     [[nodiscard]] bool HasAliveUnits() const;
     [[nodiscard]] bool Contains(const Unit* unit) const;
-    [[nodiscard]] const std::vector<Unit*>& GetUnits() const;
+    [[nodiscard]] const std::vector<std::unique_ptr<Unit>>& GetUnits() const;
 
     Squad(const Squad&) = delete;
     Squad& operator=(const Squad&) = delete;
