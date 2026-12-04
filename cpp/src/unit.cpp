@@ -7,7 +7,7 @@
 namespace tbs 
 {
 
-Unit::Unit(int maxHealth, int attackDamage, double attackRange, int posX, int posY, Field* field, Side side)
+Unit::Unit(int maxHealth, int attackDamage, double attackRange, int posX, int posY, std::weak_ptr<Field> field, Side side)
     : m_health{ maxHealth }
     , m_maxHealth{ maxHealth }
     , m_attackDamage{ attackDamage }
@@ -23,9 +23,10 @@ Unit::Unit(int maxHealth, int attackDamage, double attackRange, int posX, int po
         throw std::invalid_argument("attack damage must be non-negative");
     if (attackRange <= 0.0)
         throw std::invalid_argument("attack range must be positive");
-    if (field == nullptr)
+    auto locked = field.lock();
+    if (!locked)
         throw std::invalid_argument("field must not be null");
-    if (!field->IsInside(posX, posY))
+    if (!locked->IsInside(posX, posY))
         throw std::invalid_argument("position is outside the field");
 }
 
@@ -55,7 +56,10 @@ void Unit::TakeDamage(int damage)
 
 bool Unit::MoveTo(int x, int y)
 {
-    if (!m_field->IsInside(x, y))
+    const auto field = m_field.lock();
+    if (!field)
+        return false;
+    if (!field->IsInside(x, y))
         return false;
     m_posX = x;
     m_posY = y;
@@ -64,7 +68,10 @@ bool Unit::MoveTo(int x, int y)
 
 bool Unit::IsInRange(int x, int y) const
 {
-    return m_field->Distance(m_posX, m_posY, x, y) <= m_attackRange;
+    const auto field = m_field.lock();
+    if (!field)
+        return false;
+    return field->Distance(m_posX, m_posY, x, y) <= m_attackRange;
 }
 
 bool Unit::IsEnemy(const Unit &other) const

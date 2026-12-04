@@ -2,6 +2,8 @@
 
 #include "side.hpp"
 
+#include <memory>
+
 namespace tbs
 {
 
@@ -16,11 +18,11 @@ private:
     double m_attackRange{};
     int m_posX{};
     int m_posY{};
-    Field* m_field{};
+    std::weak_ptr<Field> m_field{};
     Side m_side{};
 
 public:
-    Unit(int maxHealth, int attackDamage, double attackRange, int posX, int posY, Field* field, Side side);
+    Unit(int maxHealth, int attackDamage, double attackRange, int posX, int posY, std::weak_ptr<Field> field, Side side);
     ~Unit();
 
     [[nodiscard]] bool IsAlive() const;
