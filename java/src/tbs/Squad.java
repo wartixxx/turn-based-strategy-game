@@ -20,7 +20,7 @@ public class Squad
         this.side = side;
     }
 
-    public Unit CreateUnit(int x, int y, int maxHealth, int attackDamage, double attackRange)
+    public Unit createUnit(int x, int y, int maxHealth, int attackDamage, double attackRange)
     {
         Unit unit = new Unit(maxHealth, attackDamage, attackRange, x, y, field, side);
         units.add(unit);
