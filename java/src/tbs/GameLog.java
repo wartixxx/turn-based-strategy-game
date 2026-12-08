@@ -16,7 +16,7 @@ public class GameLog implements AutoCloseable
     public void write(String line)
     {
         if (closed)
-            throw new IllegalArgumentException("Журнал \"" + name + "\" открыт");
+            throw new IllegalStateException("Журнал \"" + name + "\" уже закрыт");
         System.out.println(" [лог] " + line);
     }
 
