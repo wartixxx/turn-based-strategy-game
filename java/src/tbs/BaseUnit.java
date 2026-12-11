@@ -1,0 +1,152 @@
+package tbs;
+
+public abstract class BaseUnit
+{
+    private static int nextId = 0;
+    private static int createCount = 0;
+
+    private final int id;
+    private int health;
+    private final int maxHealth;
+    private final int attackDamage;
+    private final double attackRange;
+    private int posX;
+    private int posY;
+    private final Field field;
+    private final Side side;
+
+    protected BaseUnit(int maxHealth, int attackDamage, double attackRange,
+                       int posX, int posY, Field field, Side side)
+    {
+        if (maxHealth <= 0)
+            throw new IllegalArgumentException("max health must be positive");
+        if (attackDamage < 0)
+            throw new IllegalArgumentException("attack damage must be non-negative");
+        if (attackRange <= 0.0)
+            throw new IllegalArgumentException("attack range must be positive");
+        if (field == null)
+            throw new IllegalArgumentException("field must not be null");
+        if (!field.isInside(posX, posY))
+            throw new IllegalArgumentException("position is outside the field");
+        if (side == null)
+            throw new IllegalArgumentException("side must not be null");
+
+        this.id = ++nextId;
+        this.health = maxHealth;
+        this.maxHealth = maxHealth;
+        this.attackDamage = attackDamage;
+        this.attackRange = attackRange;
+        this.posX = posX;
+        this.posY = posY;
+        this.field = field;
+        this.side = side;
+        ++createCount;
+        System.out.println("BaseUnit создан, id=" + id);
+    }
+
+    protected BaseUnit(BaseUnit other)
+    {
+        if (other == null)
+            throw new IllegalArgumentException("other must not be null");
+
+        this.id = ++nextId;
+        this.health = other.health;
+        this.maxHealth = other.maxHealth;
+        this.attackDamage = other.attackDamage;
+        this.attackRange = other.attackRange;
+        this.posX = other.posX;
+        this.posY = other.posY;
+        this.field = other.field;
+        this.side = other.side;
+        ++createCount;
+        System.out.println("BaseUnit копирован, id=" + id + " из id=" + other.id);
+    }
+
+    protected String commonInfo()
+    {
+        return "Юнит #" + id + " [" + sideName() + "] HP " + health + "/" + maxHealth;
+    }
+
+    protected String sideName()
+    {
+        return side == Side.PLAYER ? "игрок" : "враг";
+    }
+
+    protected boolean moveInField(int x, int y)
+    {
+        if (field == null || !field.isInside(x, y))
+            return false;
+        posX = x;
+        posY = y;
+        return true;
+    }
+
+    protected void restoreHealth(int amount)
+    {
+        if (amount < 0)
+            throw new IllegalArgumentException("amount must be non-negative");
+        health = Math.min(health + amount, maxHealth);
+    }
+
+    public boolean isAlive()
+    {
+        return health > 0;
+    }
+
+    public void takeDamage(int damage)
+    {
+        if (damage < 0)
+            throw new IllegalArgumentException("damage must be non-negative");
+        health = Math.max(health - damage, 0);
+    }
+
+    public boolean isInRange(int x, int y)
+    {
+        return field != null && field.distance(posX, posY, x, y) <= attackRange;
+    }
+
+    public boolean isEnemy(BaseUnit other)
+    {
+        return other != null && side != other.side;
+    }
+
+    public int getId() { return id; }
+    public int getHealth() { return health; }
+    public int getMaxHealth() { return maxHealth; }
+    public int getAttackDamage() { return attackDamage; }
+    public double getAttackRange() { return attackRange; }
+    public int getPosX() { return posX; }
+    public int getPosY() { return posY; }
+    public Side getSide() { return side; }
+
+    public static int getCreatedCount()
+    {
+        return createCount;
+    }
+
+    public abstract BaseUnit copy();
+    public abstract String describe();
+
+    @Override
+    public boolean equals(Object o)
+    {
+        if (this == o)
+            return true;
+        if (!(o instanceof BaseUnit))
+            return false;
+        BaseUnit other = (BaseUnit) o;
+        return id == other.id;
+    }
+
+    @Override
+    public int hashCode()
+    {
+        return Integer.hashCode(id);
+    }
+
+    @Override
+    public String toString()
+    {
+        return describe();
+    }
+}
