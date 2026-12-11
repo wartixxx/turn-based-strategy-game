@@ -51,7 +51,8 @@ std::unique_ptr<BaseUnit> Tower::Clone() const
 
 std::string Tower::Describe() const
 {
-    return "Башня #" + std::to_string(GetId()) + ": HP " + std::to_string(GetHealth()) + "/" + std::to_string(GetMaxHealth()) + ", урон " + std::to_string(GetAttackDamage()) + ", неподвижна";
+    const std::string side = (GetSide() == Side::ePlayer) ? "игрок" : "враг";
+    return "Башня #" + std::to_string(GetId()) + " [" + side + "]"   + ": HP " + std::to_string(GetHealth()) + "/" + std::to_string(GetMaxHealth()) + ", урон " + std::to_string(GetAttackDamage()) + ", неподвижна";
 }
 
 }  //namespace tbs
