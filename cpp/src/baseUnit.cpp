@@ -64,7 +64,7 @@ BaseUnit::BaseUnit(const BaseUnit& other)
     , m_side{ other.m_side }
 {
     ++s_createCount;
-    std::cout << "BaseUnit копирован, id=" << m_id << "из id=" << other.m_id << "\n";
+    std::cout << "BaseUnit копирован, id=" << m_id << " из id=" << other.m_id << "\n";
 }
 
 BaseUnit::BaseUnit(BaseUnit&& other) noexcept  
