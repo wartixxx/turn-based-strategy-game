@@ -83,10 +83,16 @@ int main()
     std::cout << "Создано объектов BaseUnit: "
               << tbs::BaseUnit::GetCreatedCount() << '\n';
 
+    std::cout <<"\n9. Поверхностная копия\n";
+    auto sharedName = std::make_shared<std::string>("Исцеление");
+    auto shallowCopy = sharedName;          // копия shared_ptr - объект один
+    std::cout << "Владельцев: " << sharedName.use_count() << '\n';
+
+    *shallowCopy += " (усиленное)";         // меняем через копию
+    std::cout << "Оригинал: " << *sharedName << '\n';
+    std::cout << "Копия:    " << *shallowCopy << '\n';
+    
     std::cout << "\nКонец main — дальше разрушение объектов\n";
-    
-    
-    
     
     return 0;
 }
