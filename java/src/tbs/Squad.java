@@ -4,11 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Squad
-
 {
     private final Side side;
     private final Field field;
-    private final List<Unit> units = new ArrayList<>();            
+    private final List<BaseUnit> units = new ArrayList<>();
 
     public Squad(Side side, Field field)
     {
@@ -20,26 +19,46 @@ public class Squad
         this.side = side;
     }
 
-    public Unit createUnit(int x, int y, int maxHealth, int attackDamage, double attackRange)
+    public Warrior createWarrior(int x, int y)
     {
-        Unit unit = new Unit(maxHealth, attackDamage, attackRange, x, y, field, side);
+        Warrior unit = new Warrior(x, y, field, side);
+        units.add(unit);
+        return unit;
+    }
+
+    public Archer createArcher(int x, int y)
+    {
+        Archer unit = new Archer(x, y, field, side);
+        units.add(unit);
+        return unit;
+    }
+
+    public Mage createMage(int x, int y)
+    {
+        Mage unit = new Mage(x, y, field, side);
+        units.add(unit);
+        return unit;
+    }
+
+    public Tower createTower(int x, int y)
+    {
+        Tower unit = new Tower(x, y, field, side);
         units.add(unit);
         return unit;
     }
 
     public boolean hasAliveUnits()
     {
-        return units.stream().anyMatch(u -> u.isAlive());
+        return units.stream().anyMatch(BaseUnit::isAlive);
     }
 
-    public boolean contains(Unit unit)
+    public boolean contains(BaseUnit unit)
     {
         return units.contains(unit);
     }
 
-    public List<Unit> getUnits()
+    public List<BaseUnit> getUnits()
     {
         return List.copyOf(units);
     }
-
 }
