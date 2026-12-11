@@ -8,7 +8,12 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_executable(game
     src/main.cpp
     src/field.cpp
-    src/unit.cpp
+    src/baseUnit.cpp
+    src/tower.cpp
+    src/baseHero.cpp
+    src/warrior.cpp
+    src/archer.cpp
+    src/mage.cpp
     src/squad.cpp
 )
 
