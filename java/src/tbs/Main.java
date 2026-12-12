@@ -1,81 +1,70 @@
 package tbs;
 
-import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Main
 {
-   public static void main(String[] args)
-   {
-    System.out.println("    1. Композиция и агрегация    ");
-
-    //Агрегация: поле создается отдельно и передается отряду ссылкой
-    Field field = new Field(10);
-    System.out.println("Поле " + field.getSize() + "x" + field.getSize() + " создано");
-   
-
-    Squad player = new Squad(Side.PLAYER, field);
-    Squad enemy = new Squad(Side.ENEMY, field);
-
-    //Композиция: юнитов создает сам отряд через createUnit
-    player.createUnit(2, 3, 200, 30, 1.5);
-    player.createUnit(3, 4, 150, 20, 4.0);
-    enemy.createUnit(7, 7, 120, 15, 2.0);
-
-    System.out.println("Юнитов у игрока: " + player.getUnits().size());
-    System.out.println("Юнитов у врага:  " + enemy.getUnits().size());
-   
-    //Агрегация: отряд можно "забыть", а поле остается доступным
-    player = null;
-    System.out.println("Поcле player = null поле все еще доступно: " + field.getSize() + "x" + field.getSize() + " создано");
-   
-    System.out.println("    2. Ссылки вместо копирования    ");
-   
-    Squad first = new Squad(Side.PLAYER, field);
-    Squad second = first; //вторая ссылка на один и тот же объект
-
-    Unit a = first.createUnit(1, 1, 100, 10, 1.5);
-    second.createUnit(1, 2, 80, 8, 2.0);
-
-    System.out.println("first == second: " + (first == second));
-    System.out.println("Юнитов через first: " + first.getUnits().size());
-    System.out.println("Юнитов через second: " + second.getUnits().size());
-
-    Unit b = a;
-    b.takeDamage(40);
-    System.out.println("HP через a: " + a.getHealth());
-    System.out.println("HP через b: " + b.getHealth());
-
-    first = null;
-    System.out.println("После first = null юнитов у second: " + second.getUnits().size());
-
-    System.out.println("    3. Освобождение ресурса    ");
-
-    try (GameLog log = new GameLog("Уровень"))
+    public static void main(String[] args)
     {
-        log.write("Бой начался");
-        log.write("[PLAYER]Воин убил [ENEMY]мага");
-    }
-    System.out.println("Код после блока try: ресурс уже закрыт");
-   
-    System.out.println("    4. Сборщик мусора и WeakReference    ");
+        Field field = new Field(10);
+        System.out.println("Поле " + field.getSize() + "x" + field.getSize() + " создано");
 
-    //Сильная ссылка не дает GC удалить объект
-    Squad strong = new Squad(Side.PLAYER, field);
-    WeakReference<Squad> weakOnStrong = new WeakReference<>(strong);
-    System.gc();
-    System.out.println("Есть сильная ссылка -> объект жив: " + (weakOnStrong.get() != null));
-    System.out.println("strong != null: " + (strong != null));
+        System.out.println("\n1. Список BaseUnit");
+        List<BaseUnit> units = new ArrayList<>();
+        units.add(new Warrior(1, 1, field, Side.PLAYER));
+        units.add(new Archer(2, 1, field, Side.PLAYER));
+        units.add(new Mage(3, 1, field, Side.PLAYER));
+        units.add(new Tower(8, 8, field, Side.ENEMY));
 
-    //Слабая сслыка не удерживает объект
-    Squad temp = new Squad(Side.ENEMY, field);
-    WeakReference<Squad> weakOnTemp = new WeakReference<>(temp);
-    temp = null;
-    System.out.println("Слабая ссылка до GC: " + (weakOnTemp.get() != null));
-    System.gc();
-    System.out.println("Слабая ссылка после GC: " + (weakOnTemp.get() != null));
+        for (BaseUnit unit : units)
+            System.out.println(unit.describe());
 
-    //если объект уже собран - get() вернет null
-    if (weakOnTemp.get() == null)
-        System.out.println("Временный отряд собран сборщиком мусора");
+        System.out.println("\n2. Работа через базовый интерфейс");
+        System.out.println("Warrior и Tower — враги: " + units.get(0).isEnemy(units.get(3)));
+        units.get(0).takeDamage(50);
+        System.out.println(units.get(0).describe());
+        System.out.println("Жив после урона: " + units.get(0).isAlive());
+
+        System.out.println("\n3. protected: движение и лечение только у героев");
+        Warrior warrior = new Warrior(4, 4, field, Side.PLAYER);
+        System.out.println("MoveTo(5, 5): " + warrior.moveTo(5, 5));
+        warrior.takeDamage(100);
+        warrior.heal(30);
+        System.out.println(warrior.describe());
+
+        System.out.println("\n4. Глубокое и поверхностное копирование");
+        Mage first = new Mage(3, 3, field, Side.PLAYER);
+
+        Mage shallow = first.shallowCopy();
+        shallow.getSpell().setPower(60);
+        System.out.println("Поверхностная копия: first = " + first.getSpell().getPower()
+                + ", shallow = " + shallow.getSpell().getPower());
+
+        Mage deep = first.copy();
+        deep.getSpell().setPower(100);
+        System.out.println("Глубокая копия:      first = " + first.getSpell().getPower()
+                + ", deep = " + deep.getSpell().getPower());
+
+        System.out.println("\n5. this, equals и hashCode");
+        Warrior clone = warrior.copy();
+        System.out.println("warrior.equals(warrior): " + warrior.equals(warrior));
+        System.out.println("warrior.equals(clone):   " + warrior.equals(clone));
+        System.out.println("warrior == clone:        " + (warrior == clone));
+
+        System.out.println("\n6. Лечение только героев");
+        Mage healer = new Mage(5, 5, field, Side.PLAYER);
+        healer.castHeal(warrior);
+
+        System.out.println("\n7. Отряд");
+        Squad squad = new Squad(Side.PLAYER, field);
+        squad.createWarrior(6, 6);
+        squad.createArcher(7, 7);
+        squad.createMage(8, 8);
+        System.out.println("Юнитов в отряде: " + squad.getUnits().size());
+        System.out.println("Есть живые: " + squad.hasAliveUnits());
+
+        System.out.println("\n8. Статический счётчик");
+        System.out.println("Создано объектов BaseUnit: " + BaseUnit.getCreatedCount());
     }
 }
