@@ -7,13 +7,13 @@
 namespace tbs
 {
 
-class Unit;
+class BaseUnit;
 class Field;
 
 class Squad
 {
 private:
-    std::vector<std::unique_ptr<Unit>> m_units{};
+    std::vector<std::unique_ptr<BaseUnit>> m_units{};
     Side m_side{};
     std::weak_ptr<Field> m_field{};
 
@@ -21,10 +21,13 @@ public:
     Squad(Side side, std::weak_ptr<Field> field);
     ~Squad();
 
-    [[nodiscard]] Unit& CreateUnit(int x, int y, int maxHealth, int attackDamage, double attackRange);
+    BaseUnit& CreateWarrior(int x, int y);
+    BaseUnit& CreateArcher(int x, int y);
+    BaseUnit& CreateMage(int x, int y);
+    BaseUnit& CreateTower(int x, int y);
     [[nodiscard]] bool HasAliveUnits() const;
-    [[nodiscard]] bool Contains(const Unit* unit) const;
-    [[nodiscard]] const std::vector<std::unique_ptr<Unit>>& GetUnits() const;
+    [[nodiscard]] bool Contains(const BaseUnit* unit) const;
+    [[nodiscard]] const std::vector<std::unique_ptr<BaseUnit>>& GetUnits() const;
 
     Squad(const Squad&) = delete;
     Squad& operator=(const Squad&) = delete;
