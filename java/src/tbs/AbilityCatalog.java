@@ -3,7 +3,7 @@ package tbs;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AbilityCatalog<T extends IAbility>
+public class AbilityCatalog<T extends Ability>
 {
     private final List<T> abilities = new ArrayList<>();
 
