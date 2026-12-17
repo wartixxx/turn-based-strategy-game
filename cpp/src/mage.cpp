@@ -1,5 +1,6 @@
 #include "mage.hpp"
 #include "healAbility.hpp"
+#include "gameError.hpp"
 
 #include <iostream>
 #include <memory>
@@ -105,68 +106,41 @@ void Mage::SelectAbility(std::unique_ptr<IAbility> ability)
     m_ability = std::move(ability);
 }
 
-bool Mage::CastActiveAbility(BaseUnit &target)
+void Mage::CastActiveAbility(BaseUnit &target)
 {
-    if (!IsAlive() || !m_ability)
-        return false;
-
+    if (!IsAlive())
+        throw HeroCannotAct{ "маг мертв" };
+    if (!m_ability)
+        throw GameError{ "способность не выбрана" };
+    
     if (HasEffect(EffectType::eStun))
-    {
-        std::cout << "Mage #" << GetId() << " оглушён и не может действовать\n";
-        return false;
-    }
+        throw HeroCannotAct{ "оглушен" };
     if (HasEffect(EffectType::eWeakness))
-    {
-        std::cout << "Mage #" << GetId() << " бессилен и не может применять способности\n";
-        return false;
-    }
-
+        throw HeroCannotAct{ "бессилен" };
+    
     if (!target.IsAlive())
-    {
-        std::cout << "Цель уже мертва\n";
-        return false;
-    }
+        throw InvalidTarget{ "цель уже мертва" };
 
     auto* effectTarget = dynamic_cast<IEffectTarget*>(&target);
     if (!effectTarget)
-    {
-        std::cout << "Юнит #" << target.GetId() << " не может быть целью способности\n";
-        return false;
-    }
+        throw InvalidTarget{ "юнит #" + std::to_string(target.GetId()) + " не герой" };
 
     const bool targetIsAlly = !IsEnemy(target);
     if (m_ability->TargetsAllies() != targetIsAlly)
-    {
-        std::cout << "Способность «" << m_ability->GetName()
-                  << (m_ability->TargetsAllies()
-                          ? "» применяется только к союзникам\n"
-                          : "» применяется только к врагам\n");
-        return false;
-    }
+        throw InvalidTarget{ "«" + m_ability->GetName() + (m_ability->TargetsAllies() ? "» применяется только к союзникам" : "» применяется только к врагам") };
 
     const double dx = target.GetPosX() - GetPosX();
     const double dy = target.GetPosY() - GetPosY();
     const double distance = std::sqrt(dx * dx + dy * dy);
     if (distance > m_ability->GetRange())
-    {
-        std::cout << "Цель вне дальности способности: " << distance
-                  << " > " << m_ability->GetRange() << '\n';
-        return false;
-    }
-
+        throw TargetOutOfRange{ distance, m_ability->GetRange()};
+    
     if (m_ability->GetName() == m_lastAbilityName)
-    {
-        std::cout << "Нельзя применять «" << m_ability->GetName()
-                  << "» дважды подряд\n";
-        return false;
-    }
+        throw SameAbilityTwice{ m_ability->GetName() };
 
     const int cost = m_ability->GetManaCost();
     if (m_mana < cost)
-    {
-        std::cout << "Недостаточно маны: " << m_mana << " < " << cost << '\n';
-        return false;
-    }
+        throw NotEnoughMana{ m_mana, cost };
 
     m_mana -= cost;
     m_ability->Apply(*effectTarget);
@@ -174,7 +148,6 @@ bool Mage::CastActiveAbility(BaseUnit &target)
 
     std::cout << "Mage #" << GetId() << " применяет «" << m_ability->GetName()
               << "» на юнита #" << target.GetId() << '\n';
-    return true;
 }
 
 void Mage::RestoreMana()

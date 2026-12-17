@@ -32,7 +32,7 @@ public:
     [[nodiscard]] std::string GetAbilityName() const;
 
     void SelectAbility(std::unique_ptr<IAbility> ability);
-    bool CastActiveAbility(BaseUnit& target);
+    void CastActiveAbility(BaseUnit& target);
     void RestoreMana();
 
     [[nodiscard]] std::unique_ptr<BaseUnit> Clone() const override;
