@@ -74,6 +74,9 @@ int main()
     std::cout << "Целые числа: " << tbs::Percent(3, 12) << "%\n";
     std::cout << "Дробные числа: " << tbs::Percent(2.5, 10.0) << "%\n";
 
+    // Не компилируется: string не удовлетворяет концепту Numeric.
+    // tbs::Percent("65", "100");
+
     std::cout << "\n5. Шаблонный класс AbilityCatalog и шаблонный метод TakeAll\n";
     tbs::AbilityCatalog<tbs::BaseAbility> allAbilities;
     tbs::AbilityCatalog<tbs::HealAbility> healAbilities;
@@ -95,6 +98,12 @@ int main()
 
     for (std::size_t i = 0; i < allAbilities.Size(); ++i)
         std::cout << "  " << (i + 1) << ". " << allAbilities.At(i).GetName() << '\n';
+
+    // Не компилируется: int не наследник IAbility.
+    // tbs::AbilityCatalog<int> numbers;
+
+    // Не компилируется: BaseAbility не наследник HealAbility.
+    // healAbilities.TakeAll(allAbilities);
 
     return 0;
 }
