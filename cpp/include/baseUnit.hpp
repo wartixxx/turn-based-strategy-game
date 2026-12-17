@@ -39,7 +39,7 @@ protected:
     [[nodiscard]] bool MoveInField(int x, int y);
     void RestoreHealth(int amount);
 public:
-    virtual ~BaseUnit();
+    virtual ~BaseUnit() noexcept;
 
     [[nodiscard]] bool IsAlive() const;
     void TakeDamage(int damage);

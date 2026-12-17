@@ -14,7 +14,7 @@ Field::Field(int size)
         throw std::invalid_argument("size must be positive");
 }
 
-Field::~Field()
+Field::~Field() noexcept
 {
     std::cout << "Field уничтожается\n"; 
 }

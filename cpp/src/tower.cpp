@@ -39,7 +39,7 @@ Tower& Tower::operator=(Tower&& other) noexcept
     return *this;
 }
 
-Tower::~Tower()
+Tower::~Tower() noexcept
 {
     std::cout << "Tower уничтожен\n";
 }

@@ -24,7 +24,7 @@ public:
     Mage& operator=(const Mage& other);
     Mage& operator=(Mage&& other) noexcept;
 
-    ~Mage() override;
+    ~Mage() noexcept override;
 
     [[nodiscard]] int GetMana() const;
     [[nodiscard]] int GetMaxMana() const;

@@ -8,7 +8,7 @@ namespace tbs
 class IEffectTarget
 {
 public:
-    virtual ~IEffectTarget() = default;
+    virtual ~IEffectTarget() noexcept = default;
 
     virtual void TakeSpellDamage(int damage) = 0;
     virtual void HealFromSpell(int amount) = 0;

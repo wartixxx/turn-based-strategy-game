@@ -15,7 +15,7 @@ public:
     Tower& operator=(const Tower& other);
     Tower& operator=(Tower&& other) noexcept;
 
-    ~Tower() override;
+    ~Tower() noexcept override;
 
     [[nodiscard]] std::unique_ptr<BaseUnit> Clone() const override;
     [[nodiscard]] std::string Describe() const override;

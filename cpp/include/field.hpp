@@ -10,7 +10,7 @@ private:
 
 public:
     explicit Field(int size);
-    ~Field();
+    ~Field() noexcept;
 
     [[nodiscard]] int GetSize() const;
     [[nodiscard]] bool IsInside(int x, int y) const;

@@ -16,7 +16,7 @@ BaseHero::BaseHero(int maxHealth, int attackDamage, double attackRange, int posX
     std::cout << "BaseHero создан\n";
 }
 
-BaseHero::~BaseHero()
+BaseHero::~BaseHero() noexcept
 {
     std::cout << "BaseHero уничтожен\n";
 }

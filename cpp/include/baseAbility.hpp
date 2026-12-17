@@ -29,7 +29,7 @@ protected:
     BaseAbility& operator=(BaseAbility&&) noexcept = default;
 
 public:
-    ~BaseAbility() override = default;
+    ~BaseAbility() noexcept override = default;
     
     [[nodiscard]] const std::string& GetName() const override { return m_name; }
     [[nodiscard]] int GetManaCost() const override { return m_manaCost; }

@@ -72,7 +72,7 @@ Mage& Mage::operator=(Mage&& other) noexcept
     return *this;
 }
 
-Mage::~Mage()
+Mage::~Mage() noexcept
 {
     std::cout << "Mage уничтожен\n";
 }

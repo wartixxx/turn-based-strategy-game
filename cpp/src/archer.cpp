@@ -14,7 +14,7 @@ Archer::Archer(int x, int y, std::weak_ptr<Field> field, Side side)
     std::cout << "Archer создан\n";
 }
 
-Archer::~Archer()
+Archer::~Archer() noexcept
 {
     std::cout << "Archer уничтожен\n";
 }

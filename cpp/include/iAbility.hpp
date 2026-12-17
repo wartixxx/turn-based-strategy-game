@@ -11,7 +11,7 @@ class IEffectTarget;
 class IAbility
 {
 public:
-    virtual ~IAbility() = default;
+    virtual ~IAbility() noexcept = default;
 
     [[nodiscard]] virtual const std::string& GetName() const = 0;
     [[nodiscard]] virtual int GetManaCost() const = 0;

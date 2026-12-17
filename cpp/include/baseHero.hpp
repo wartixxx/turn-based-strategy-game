@@ -32,7 +32,7 @@ protected:
     BaseHero& operator=(BaseHero&&) noexcept = default;
 
 public:
-    ~BaseHero() override;
+    ~BaseHero() noexcept override;
 
     [[nodiscard]] bool MoveTo(int x, int y);
     void Heal(int amount);
