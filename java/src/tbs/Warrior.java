@@ -14,6 +14,11 @@ public final class Warrior extends BaseHero
         System.out.println("Warrior(копия)");
     }
 
+     public static String getKind()
+    {
+        return "воин";
+    }
+    
     @Override
     public Warrior copy()
     {

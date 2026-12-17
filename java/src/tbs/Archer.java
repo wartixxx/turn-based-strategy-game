@@ -14,6 +14,11 @@ public final class Archer extends BaseHero
         System.out.println("Archer(копия)");
     }
 
+    public static String getKind()
+    {
+        return "лучник";
+    }
+    
     @Override
     public Archer copy()
     {

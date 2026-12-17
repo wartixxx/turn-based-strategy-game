@@ -25,6 +25,11 @@ public final class Mage extends BaseHero
         System.out.println("Mage(копия)");
     }
 
+    public static String getKind()
+    {
+        return "маг";
+    }
+    
     @Override
     public Mage copy()
     {

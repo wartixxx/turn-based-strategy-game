@@ -1,6 +1,6 @@
 package tbs;
 
-public abstract class BaseUnit
+public abstract class BaseUnit implements Compareable<BaseUnit>
 {
     private static int nextId = 0;
     private static int createCount = 0;
@@ -122,6 +122,17 @@ public abstract class BaseUnit
     public static int getCreatedCount()
     {
         return createCount;
+    }
+
+    public static String getKind()
+    {
+        return "юнит";
+    }
+
+    @Override
+    public int compareTo(BaseUnit other)
+    {
+        return Integer.compare(id, other.id);
     }
 
     public abstract BaseUnit copy();
