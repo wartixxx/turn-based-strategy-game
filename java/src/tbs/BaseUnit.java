@@ -1,6 +1,6 @@
 package tbs;
 
-public abstract class BaseUnit implements Compareable<BaseUnit>
+public abstract class BaseUnit implements Comparable<BaseUnit>
 {
     private static int nextId = 0;
     private static int createCount = 0;
