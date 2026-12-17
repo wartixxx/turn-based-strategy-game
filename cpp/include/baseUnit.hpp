@@ -65,4 +65,6 @@ public:
     [[nodiscard]] static int GetCreatedCount();
 };
 
+std::ostream& operator<<(std::ostream& out, const BaseUnit& unit);
+
 }  // namespace tbs

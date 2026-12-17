@@ -230,4 +230,9 @@ int BaseUnit::GetCreatedCount()
     return s_createCount;
 }
 
+std::ostream& operator<<(std::ostream& out, const BaseUnit& unit)
+{
+    return out << unit.Describe();
 }
+
+} // namespace tbs
