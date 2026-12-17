@@ -44,6 +44,7 @@ public:
     [[nodiscard]] bool HasEffect(EffectType type) const override;
 
     void BeginTurn();
+    void EndTurn();
 
     [[nodiscard]] std::unique_ptr<BaseUnit> Clone() const override = 0;
     [[nodiscard]] std::string Describe() const override;

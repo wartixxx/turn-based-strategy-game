@@ -92,7 +92,16 @@ void BaseHero::BeginTurn()
                 std::cout << " отравление: HP не опускается ниже 1\n";
             }
         }
+    }
+}
 
+void BaseHero::EndTurn()
+{
+    if (m_effects.empty())
+        return;
+
+    for (auto& effect : m_effects)
+    {
         --effect.m_turnsLeft;
         if (effect.m_turnsLeft <= 0 )
             std::cout << "  эффект " << ToString(effect.m_type) << " закончился\n";
