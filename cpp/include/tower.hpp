@@ -19,6 +19,8 @@ public:
 
     [[nodiscard]] std::unique_ptr<BaseUnit> Clone() const override;
     [[nodiscard]] std::string Describe() const override;
+
+    [[nodiscard]] std::string GetKind() const { return "башня"; }
 };
 
 }  // namespace tbs

@@ -55,6 +55,7 @@ public:
     [[nodiscard]] int GetPosX() const;
     [[nodiscard]] int GetPosY() const;
     [[nodiscard]] Side GetSide() const;
+    [[nodiscard]] std::string GetKind() const { return "юнит"; }
 
     [[nodiscard]] virtual std::unique_ptr<BaseUnit> Clone() const = 0;
     [[nodiscard]] virtual std::string Describe() const = 0;
