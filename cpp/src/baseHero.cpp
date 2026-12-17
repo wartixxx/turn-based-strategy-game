@@ -1,8 +1,11 @@
 #include "baseHero.hpp"
+#include "effectType.hpp"
 
 #include <iostream>
 #include <memory>
 #include <utility>
+#include <algorithm>
+#include <string>
 
 namespace tbs
 {
@@ -22,7 +25,11 @@ bool BaseHero::MoveTo(int x, int y)
 {
     if (!IsAlive())
         return false;
-    //проверки очков перемещения и эффекта оковы позже
+    if (HasEffect(EffectType::eRoots))
+    {
+        std::cout << "  оковы: перемещение запрещено\n";
+        return false;
+    }
     return MoveInField(x, y);
 }
 
@@ -31,6 +38,70 @@ void BaseHero::Heal(int amount)
     if (!IsAlive())
         return;
     RestoreHealth(amount);
+}
+
+void BaseHero::TakeSpellDamage(int damage)
+{
+    TakeDamage(damage);
+}
+
+void BaseHero::HealFromSpell(int amount)
+{
+    RestoreHealth(amount);
+}
+
+void BaseHero::AddEffect(EffectType type, int turns, int power)
+{
+    m_effects.push_back({type, turns, power});
+    std::cout << " эффект: " << ToString(type) << " (" << turns << " x.)\n";
+}
+
+void BaseHero::ClearEffects()
+{
+    if (m_effects.empty())
+        return;
+    m_effects.clear();
+    std::cout << "  все эффекты сняты\n";
+}
+
+bool BaseHero::HasEffect(EffectType type) const
+{
+    return std::any_of(m_effects.begin(), m_effects.end(),
+        [type](const ActiveEffect& effect) { return effect.m_type == type;});
+}
+
+void BaseHero::BeginTurn()
+{
+    if (m_effects.empty())
+        return;
+
+    std::cout << "  начало хода героя #" << GetId() << ":\n";
+
+    for (auto& effect : m_effects)
+    {
+        if (effect.m_type == EffectType::ePoison)
+        {
+            const int damage = std::min(effect.m_power, GetHealth() - 1);
+            if (damage > 0)
+            {
+                TakeDamage(damage);
+                std::cout << " отравление: -" << damage << " HP\n";
+            }
+            else 
+            {
+                std::cout << " отравление: HP не опускается ниже 1\n";
+            }
+        }
+
+        --effect.m_turnsLeft;
+        if (effect.m_turnsLeft <= 0 )
+            std::cout << "  эффект " << ToString(effect.m_type) << " закончился\n";
+    }
+
+    std::erase_if(m_effects, [](const ActiveEffect& effect)
+    {
+        return effect.m_turnsLeft <= 0;
+    });
 }
 
 std::string BaseHero::Describe() const
