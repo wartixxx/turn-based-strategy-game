@@ -1,260 +1,78 @@
 package tbs;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
 public class Main
 {
-    private static void printAbility(Ability ability)
-    {
-        System.out.println("  " + ability.getName()
-                + ": мана " + ability.getManaCost()
-                + ", дальность " + ability.getRange()
-                + ", цель — " + (ability.targetsAllies() ? "союзник" : "враг"));
-    }
-
-    private static void applyAbility(Ability ability, EffectTarget target)
-    {
-        System.out.println("  применяем «" + ability.getName() + "»");
-        ability.apply(target);
-    }
-
     public static void main(String[] args)
     {
         Field field = new Field(10);
-        System.out.println("Поле " + field.getSize() + "x" + field.getSize() + " создано");
+        Squad players = new Squad(Side.PLAYER, field);
+        Squad enemies = new Squad(Side.ENEMY, field);
 
-        System.out.println("\n1. Интерфейс Ability и его реализации");
-        Ability healAbility = new HealAbility();
-        Ability freezeAbility = new FreezeAbility();
-        printAbility(healAbility);
-        printAbility(freezeAbility);
+        BaseUnit warrior = players.createWarrior(1, 1);
+        BaseUnit archer = players.createArcher(2, 1);
+        BaseUnit mage = players.createMage(1, 3);
+        BaseUnit tower = enemies.createTower(9, 9);
 
-        System.out.println("\n2. Код, работающий через интерфейсы");
-        Warrior warrior = new Warrior(1, 1, field, Side.PLAYER);
-        Mage mage = new Mage(2, 1, field, Side.PLAYER);
-        Archer archer = new Archer(1, 3, field, Side.PLAYER);
-        Warrior enemy = new Warrior(2, 2, field, Side.ENEMY);
-        Warrior enemy2 = new Warrior(3, 2, field, Side.ENEMY);
-        Tower tower = new Tower(8, 8, field, Side.ENEMY);
+        System.out.println("\n1. Перегрузка методов Squad::find");
+        BaseUnit byId = players.find(warrior.getId());
+        BaseUnit byPos = players.find(new Position(2, 1));
 
-        warrior.takeDamage(100);
-        enemy.takeDamage(20);
+        if (byId != null)
+            System.out.println("По id " + warrior.getId() + ": " + byId);
+        if (byPos != null)
+            System.out.println("По позиции (2, 1): " + byPos);
 
-        applyAbility(healAbility, warrior);
-        System.out.println("  Warrior после лечения: HP " + warrior.getHealth());
+        System.out.println("Несуществующий id: " + (players.find(9999) == null));
 
-        applyAbility(freezeAbility, enemy);
-        System.out.println("  враг после обморожения: HP " + enemy.getHealth());
+        System.out.println("\n2. Перегрузка операторов Position (методы)");
+        Position a = new Position(2, 3);
+        Position b = new Position(1, 3);
+        Position step = new Position(1, 0);
 
-        System.out.println("\n3. Множественное наследование: BaseHero extends BaseUnit implements EffectTarget");
-        EffectTarget asTarget = warrior;
-        asTarget.healFromSpell(10);
-        System.out.println("  Warrior через EffectTarget: HP " + warrior.getHealth());
+        System.out.println("a = " + a + ", b = " + b + ", step = " + step);
+        System.out.println("a == b: " + a.equals(b));
+        System.out.println("a == Position(2, 3): " + a.equals(new Position(2, 3)));
+        System.out.println("a < b: " + (a.compareTo(b) < 0));
+        System.out.println("a > b: " + (a.compareTo(b) > 0));
 
-        System.out.println("\n4. Раннее и позднее связывание");
-        List<BaseUnit> units = new ArrayList<>();
-        units.add(warrior);
-        units.add(archer);
-        units.add(mage);
-        units.add(tower);
-        BaseUnit unitPtr = mage;
+        Position sum = a.plus(step);
+        System.out.println("a + step = " + sum);
 
-        System.out.println("  BaseUnit: getKind()  = " + unitPtr.getKind()
-                + "  (раннее, по типу ссылки)");
-        System.out.println("  BaseUnit: describe() = " + unitPtr.describe()
-                + "  (позднее, по типу объекта)");
-        System.out.println("  Mage напрямую: getKind() = " + mage.getKind());
+        a.plusAssign(step);
+        System.out.println("a после += step: " + a);
 
-        for (BaseUnit unit : units)
-            System.out.println("  #" + unit.getId()
-                    + " getKind(): " + unit.getKind()
-                    + " | describe(): " + unit.describe());
+        System.out.println("\n3. Вывод объектов иерархии");
+        System.out.println(warrior);
+        System.out.println(archer);
+        System.out.println(mage);
+        System.out.println(tower);
 
-        System.out.println("\n5. instanceof: кому можно применять способность");
-        for (BaseUnit unit : units)
-        {
-            if (unit instanceof EffectTarget)
-                System.out.println("  #" + unit.getId() + ": цель способности доступна");
-            else
-                System.out.println("  #" + unit.getId() + ": не цель способности");
-        }
+        System.out.println("\n4. Шаблонная функция Percent");
+        System.out.println("Здоровье воина: "
+                + NumericUtils.percent(warrior.getHealth(), warrior.getMaxHealth()) + "%");
+        System.out.println("Целые числа: " + NumericUtils.percent(3, 12) + "%");
+        System.out.println("Дробные числа: " + NumericUtils.percent(2.5, 10.0) + "%");
 
-        System.out.println("\n6. Конфигурирование объекта поведения");
-        System.out.println("  по умолчанию: " + mage.describe());
+        System.out.println("\n5. Шаблонный класс AbilityCatalog");
+        AbilityCatalog<BaseAbility> allAbilities = new AbilityCatalog<>();
+        AbilityCatalog<HealAbility> healAbilities = new AbilityCatalog<>();
+        AbilityCatalog<FreezeAbility> freezeAbilities = new AbilityCatalog<>();
 
-        archer.takeDamage(80);
-        archer.addEffect(EffectType.WEAKNESS, 2, 0);
-        System.out.println("  Archer до лечения: HP " + archer.getHealth()
-                + ", бессилие: "
-                + (archer.hasEffect(EffectType.WEAKNESS) ? "да" : "нет"));
+        healAbilities.add(new HealAbility());
+        freezeAbilities.add(new FreezeAbility());
 
-        mage.castActiveAbility(archer);
-        System.out.println("  Archer после лечения: HP " + archer.getHealth()
-                + ", бессилие: "
-                + (archer.hasEffect(EffectType.WEAKNESS) ? "да" : "нет"));
-        System.out.println("  мана мага: " + mage.getMana());
+        System.out.println("Лечебных способностей: " + healAbilities.size());
+        System.out.println("Способность лечения: " + healAbilities.get(0).getName());
+        System.out.println("Способность обморожения: " + freezeAbilities.get(0).getName());
 
-        System.out.println("  динамическая замена способности:");
-        mage.selectAbility(new FreezeAbility());
-        System.out.println("  теперь: " + mage.describe());
+        allAbilities.takeAll(healAbilities);
+        allAbilities.takeAll(freezeAbilities);
 
-        mage.castActiveAbility(enemy);
-        System.out.println("  враг #" + enemy.getId() + ": HP " + enemy.getHealth()
-                + ", оковы: "
-                + (enemy.hasEffect(EffectType.ROOTS) ? "да" : "нет"));
+        System.out.println("В общем каталоге: " + allAbilities.size());
+        System.out.println("В каталоге лечения после переноса: " + healAbilities.size());
+        System.out.println("В каталоге обморожения после переноса: " + freezeAbilities.size());
 
-        enemy.beginTurn();
-        System.out.println("  шаг в оковах: "
-                + (enemy.moveTo(3, 3) ? "удалось" : "запрещено"));
-        enemy.endTurn();
-        System.out.println("  после endTurn оковы: "
-                + (enemy.hasEffect(EffectType.ROOTS) ? "да" : "нет"));
-        System.out.println("  шаг после снятия оков: "
-                + (enemy.moveTo(3, 3) ? "удалось" : "запрещено"));
-
-        System.out.println("\n7. Исключения");
-        mage.restoreMana();
-        System.out.println("  мана после restoreMana: " + mage.getMana());
-
-        try
-        {
-            mage.castActiveAbility(enemy2);       // «Обморожение» подряд
-        }
-        catch (SameAbilityTwiceException e)
-        {
-            System.out.println("  SameAbilityTwiceException: " + e.getMessage());
-        }
-        catch (GameException e)
-        {
-            System.out.println("  GameException: " + e.getMessage());
-        }
-        finally
-        {
-            System.out.println("  [finally] попытка 1 завершена");
-        }
-
-        mage.selectAbility(new HealAbility());
-        mage.restoreMana();
-        try
-        {
-            mage.castActiveAbility(archer);       // маны мало
-        }
-        catch (NotEnoughManaException e)
-        {
-            System.out.println("  NotEnoughManaException: " + e.getMessage());
-        }
-        finally
-        {
-            System.out.println("  [finally] попытка 2 завершена");
-        }
-
-        mage.restoreMana();
-        mage.restoreMana();
-        archer.takeDamage(50);
-        try
-        {
-            mage.castActiveAbility(archer);       // успешное лечение
-        }
-        catch (GameException e)
-        {
-            System.out.println("  GameException: " + e.getMessage());
-        }
-        finally
-        {
-            System.out.println("  [finally] успешная попытка завершена");
-        }
-        System.out.println("  после успешного лечения: мана " + mage.getMana()
-                + ", HP лучника " + archer.getHealth());
-
-        Warrior farEnemy = new Warrior(9, 9, field, Side.ENEMY);
-        mage.selectAbility(new FreezeAbility());
-        try
-        {
-            mage.castActiveAbility(farEnemy);     // слишком далеко
-        }
-        catch (TargetOutOfRangeException e)
-        {
-            System.out.println("  TargetOutOfRangeException: " + e.getMessage());
-        }
-        catch (GameException e)
-        {
-            System.out.println("  GameException: " + e.getMessage());
-        }
-
-        try
-        {
-            mage.castActiveAbility(tower);        // башня — не герой
-        }
-        catch (InvalidTargetException e)
-        {
-            System.out.println("  InvalidTargetException: " + e.getMessage());
-        }
-        catch (GameException e)
-        {
-            System.out.println("  GameException: " + e.getMessage());
-        }
-        catch (RuntimeException e)
-        {
-            System.out.println("  RuntimeException: " + e.getMessage());
-        }
-
-        mage.selectAbility(new HealAbility());
-        try
-        {
-            mage.castActiveAbility(enemy);        // лечить врага нельзя
-        }
-        catch (InvalidTargetException e)
-        {
-            System.out.println("  InvalidTargetException: " + e.getMessage());
-        }
-        catch (GameException e)
-        {
-            System.out.println("  GameException: " + e.getMessage());
-        }
-
-        mage.selectAbility(new FreezeAbility());
-        enemy2.takeDamage(1000);
-        try
-        {
-            mage.castActiveAbility(enemy2);       // цель мертва
-        }
-        catch (InvalidTargetException e)
-        {
-            System.out.println("  InvalidTargetException: " + e.getMessage());
-        }
-
-        mage.addEffect(EffectType.STUN, 1, 0);
-        try
-        {
-            mage.castActiveAbility(archer);       // маг оглушён
-        }
-        catch (HeroCannotActException e)
-        {
-            System.out.println("  HeroCannotActException: " + e.getMessage());
-        }
-        mage.endTurn();
-
-        System.out.println("\n8. Comparable: сортировка юнитов");
-        List<BaseUnit> unsorted = new ArrayList<>();
-        unsorted.add(tower);
-        unsorted.add(mage);
-        unsorted.add(warrior);
-        unsorted.add(archer);
-
-        System.out.print("  до сортировки: ");
-        for (BaseUnit unit : unsorted)
-            System.out.print("#" + unit.getId() + " ");
-        System.out.println();
-
-        Collections.sort(unsorted);
-
-        System.out.print("  после сортировки: ");
-        for (BaseUnit unit : unsorted)
-            System.out.print("#" + unit.getId() + " ");
-        System.out.println();
-
-        System.out.println("\nКонец main");
+        for (int i = 0; i < allAbilities.size(); ++i)
+            System.out.println("  " + (i + 1) + ". " + allAbilities.get(i).getName());
     }
 }
