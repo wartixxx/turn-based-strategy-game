@@ -1,5 +1,6 @@
 #pragma once
 
+#include "position.hpp"
 #include "side.hpp"
 #include <vector>
 #include <memory>
@@ -9,6 +10,7 @@ namespace tbs
 
 class BaseUnit;
 class Field;
+class Position;
 
 class Squad
 {
@@ -27,6 +29,8 @@ public:
     BaseUnit& CreateTower(int x, int y);
     [[nodiscard]] bool HasAliveUnits() const;
     [[nodiscard]] bool Contains(const BaseUnit* unit) const;
+    [[nodiscard]] const BaseUnit* Find(int id) const;
+    [[nodiscard]] const BaseUnit* Find(const Position& pos) const;
     [[nodiscard]] const std::vector<std::unique_ptr<BaseUnit>>& GetUnits() const;
 
     Squad(const Squad&) = delete;
