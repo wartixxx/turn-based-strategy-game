@@ -58,7 +58,7 @@ int main()
     std::cout << "Оригинал: " << mage.Describe() << '\n';
     std::cout << "Клон:     " << mageClone->Describe() << '\n';
 
-    mage.CastHeal(target);
+    mage.CastActiveAbility(target);
 
     const auto& clonedMage = dynamic_cast<const tbs::Mage&>(*mageClone);
     std::cout << "После лечения: мана оригинала " << mage.GetMana()

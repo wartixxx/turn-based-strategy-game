@@ -1,7 +1,7 @@
 #pragma once
 
 #include "baseHero.hpp"
-#include "spell.hpp"
+#include "iAbility.hpp"
 
 #include <memory>
 #include <string>
@@ -13,7 +13,8 @@ class Mage final : public BaseHero
 private:
     int m_mana{};
     int m_maxMana{};
-    std::unique_ptr<Spell> m_spell;
+    std::unique_ptr<IAbility> m_ability;
+    std::string m_lastAbilityName;
 
 public:
     Mage(int x, int y, std::weak_ptr<Field> field, Side side);
@@ -27,9 +28,12 @@ public:
 
     [[nodiscard]] int GetMana() const;
     [[nodiscard]] int GetMaxMana() const;
-    [[nodiscard]] std::string GetSpellName() const;
+    [[nodiscard]] const IAbility* GetAbility() const;
+    [[nodiscard]] std::string GetAbilityName() const;
 
-    bool CastHeal(BaseHero& target);
+    void SelectAbility(std::unique_ptr<IAbility> ability);
+    bool CastActiveAbility(BaseUnit& target);
+    void RestoreMana();
 
     [[nodiscard]] std::unique_ptr<BaseUnit> Clone() const override;
     [[nodiscard]] std::string Describe() const override;
