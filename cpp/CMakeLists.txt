@@ -17,6 +17,7 @@ add_executable(game
     src/squad.cpp
     src/healAbility.cpp
     src/freezeAbility.cpp
+    src/position.cpp
 )
 
 target_include_directories(game PRIVATE include)

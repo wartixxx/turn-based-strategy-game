@@ -1,6 +1,7 @@
 #pragma once
 
 #include "side.hpp"
+#include "position.hpp"
 
 #include <memory>
 #include <string>
@@ -54,6 +55,7 @@ public:
     [[nodiscard]] double GetAttackRange() const;
     [[nodiscard]] int GetPosX() const;
     [[nodiscard]] int GetPosY() const;
+    [[nodiscard]] Position GetPosition() const;
     [[nodiscard]] Side GetSide() const;
     [[nodiscard]] std::string GetKind() const { return "юнит"; }
 
@@ -62,5 +64,7 @@ public:
 
     [[nodiscard]] static int GetCreatedCount();
 };
+
+std::ostream& operator<<(std::ostream& out, const BaseUnit& unit);
 
 }  // namespace tbs

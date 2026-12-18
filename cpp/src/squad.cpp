@@ -6,6 +6,7 @@
 #include "warrior.hpp"
 #include "tower.hpp"
 #include "mage.hpp"
+#include "position.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -61,6 +62,26 @@ bool Squad::HasAliveUnits() const
 bool Squad::Contains(const BaseUnit* unit) const
 {
     return std::any_of(m_units.begin(), m_units.end(), [unit](const std::unique_ptr<BaseUnit>& owned) { return owned.get() == unit; });
+}
+
+const BaseUnit* Squad::Find(int id) const
+{
+    for (const auto& unit : m_units)
+    {
+        if (unit->GetId() == id)
+            return unit.get();
+    }
+    return nullptr;
+}
+
+const BaseUnit* Squad::Find(const Position& pos) const
+{
+    for (const auto& unit : m_units)
+    {
+        if (unit->GetPosition() == pos)
+            return unit.get();
+    }
+    return nullptr;
 }
 
 const std::vector<std::unique_ptr<BaseUnit>>& Squad::GetUnits() const

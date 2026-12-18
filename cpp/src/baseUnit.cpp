@@ -1,5 +1,6 @@
 #include "baseUnit.hpp"
 #include "field.hpp"
+#include "position.hpp"
 #include <iostream>
 #include <stdexcept>
 #include <algorithm>
@@ -214,6 +215,11 @@ int BaseUnit::GetPosY() const
     return m_posY;
 }
 
+Position BaseUnit::GetPosition() const
+{
+    return Position{m_posX, m_posY };
+}
+
 Side BaseUnit::GetSide() const
 {
     return m_side;
@@ -224,4 +230,9 @@ int BaseUnit::GetCreatedCount()
     return s_createCount;
 }
 
+std::ostream& operator<<(std::ostream& out, const BaseUnit& unit)
+{
+    return out << unit.Describe();
 }
+
+} // namespace tbs
