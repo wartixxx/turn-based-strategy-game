@@ -36,7 +36,6 @@ public:
     [[nodiscard]] const BaseUnit* Find(const Position& pos) const;
     [[nodiscard]] const BaseUnit* FindWeakest() const;
     [[nodiscard]] const BaseUnit* FindStrongest() const;
-    void SortByHealth();
     [[nodiscard]] std::vector<int> GetHealths() const;
     [[nodiscard]] std::span<const std::unique_ptr<BaseUnit>> GetUnits() const;
 

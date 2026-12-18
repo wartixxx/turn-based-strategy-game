@@ -109,14 +109,7 @@ const BaseUnit* Squad::FindStrongest() const
     return found == m_units.end() ? nullptr : found->get();
 }
 
-void Squad::SortByHealth()
-{
-    std::ranges::sort(m_units, [](const std::unique_ptr<BaseUnit>& left,
-                                  const std::unique_ptr<BaseUnit>& right)
-    {
-        return left->GetHealth() < right->GetHealth();
-    });
-}
+
 
 std::vector<int> Squad::GetHealths() const
 {
