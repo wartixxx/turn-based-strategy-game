@@ -117,6 +117,7 @@ public abstract class BaseUnit implements Comparable<BaseUnit>
     public double getAttackRange() { return attackRange; }
     public int getPosX() { return posX; }
     public int getPosY() { return posY; }
+    public Position getPosition() { return new Position(posX, posY); }
     public Side getSide() { return side; }
 
     public static int getCreatedCount()

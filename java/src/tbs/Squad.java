@@ -57,6 +57,26 @@ public class Squad
         return units.contains(unit);
     }
 
+    public BaseUnit find(int id)
+    {
+        for (BaseUnit unit : units)
+        {
+            if (unit.getId() == id)
+                return unit;
+        }
+        return null;
+    }
+
+    public BaseUnit find(Position pos)
+    {
+        for (BaseUnit unit : units)
+        {
+            if (unit.getPosition().equals(pos))
+                return unit;
+        }
+        return null;
+    }
+
     public List<BaseUnit> getUnits()
     {
         return List.copyOf(units);
