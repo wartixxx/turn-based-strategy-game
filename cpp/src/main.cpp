@@ -85,6 +85,7 @@ int main()
     tbs::BaseUnit& tower = enemies.CreateTower(9, 9);
 
     warrior.TakeDamage(60);
+    archer.TakeDamage(30);
 
     const auto printAll = [](const auto& container)
     {
@@ -213,7 +214,13 @@ int main()
     if (const auto* strongest = enemies.FindStrongest())
         std::cout << "  больше всего HP у врага: " << *strongest << '\n';
 
-    const auto healths = players.GetHealths();
+    if (const auto* byId = players.Find(warrior.GetId()))
+        std::cout << "  поиск по id " << warrior.GetId() << ": " << *byId << '\n';
+
+    if (const auto* byPos = players.Find(tbs::Position{ 2, 1 }))
+        std::cout << "  поиск по позиции (2, 1): " << *byPos << '\n';
+    
+        const auto healths = players.GetHealths();
     std::cout << "  здоровье отряда: ";
     printAll(healths);
 
