@@ -2,8 +2,11 @@
 
 #include "position.hpp"
 #include "side.hpp"
+
 #include <vector>
 #include <memory>
+#include <span>
+
 
 namespace tbs
 {
@@ -31,10 +34,15 @@ public:
     [[nodiscard]] bool Contains(const BaseUnit* unit) const;
     [[nodiscard]] const BaseUnit* Find(int id) const;
     [[nodiscard]] const BaseUnit* Find(const Position& pos) const;
-    [[nodiscard]] const std::vector<std::unique_ptr<BaseUnit>>& GetUnits() const;
+    [[nodiscard]] const BaseUnit* FindWeakest() const;
+    [[nodiscard]] const BaseUnit* FindStrongest() const;
+    [[nodiscard]] std::vector<int> GetHealths() const;
+    [[nodiscard]] std::span<const std::unique_ptr<BaseUnit>> GetUnits() const;
 
     Squad(const Squad&) = delete;
     Squad& operator=(const Squad&) = delete;
 };
+
+[[nodiscard]] int TotalHealth(std::span<const std::unique_ptr<BaseUnit>> units);
 
 }  // namespace tbs

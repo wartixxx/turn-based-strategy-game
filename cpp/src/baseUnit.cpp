@@ -131,7 +131,7 @@ BaseUnit::~BaseUnit() noexcept
 
 std::string BaseUnit::CommonInfo() const
 {
-    const std::string side = (m_side == Side::ePlayer) ? "игрок" : "враг";
+    const std::string side{ ToString(m_side) };
     return "Юнит #" + std::to_string(m_id) + " [" + side + "] HP " + std::to_string(m_health) + "/" + std::to_string(m_maxHealth);
 }
 
