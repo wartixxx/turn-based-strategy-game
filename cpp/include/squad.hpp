@@ -19,7 +19,7 @@ private:
 
 public:
     Squad(Side side, std::weak_ptr<Field> field);
-    ~Squad();
+    ~Squad() noexcept;
 
     BaseUnit& CreateWarrior(int x, int y);
     BaseUnit& CreateArcher(int x, int y);

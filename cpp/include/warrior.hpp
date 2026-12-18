@@ -18,10 +18,12 @@ public:
     Warrior& operator=(const Warrior&) = default;
     Warrior& operator=(Warrior&&) noexcept = default;
 
-    ~Warrior() override;
+    ~Warrior() noexcept override;
 
     [[nodiscard]] std::unique_ptr<BaseUnit> Clone() const override;
     [[nodiscard]] std::string Describe() const override;
+
+    [[nodiscard]] std::string GetKind() const { return "воин"; }
 };
 
 }  // namespace tbs

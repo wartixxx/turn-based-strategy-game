@@ -23,7 +23,7 @@ Squad::Squad(Side side, std::weak_ptr<Field> field)
         throw std::invalid_argument("field must not be null");
 }
 
-Squad::~Squad()
+Squad::~Squad() noexcept
 {
     m_units.clear();
     std::cout << "Отряд уничтожен\n";

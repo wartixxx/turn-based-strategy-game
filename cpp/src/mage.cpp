@@ -1,9 +1,12 @@
 #include "mage.hpp"
+#include "healAbility.hpp"
+#include "gameError.hpp"
 
 #include <iostream>
 #include <memory>
 #include <string>
 #include <utility>
+#include <cmath>
 
 namespace tbs
 {
@@ -12,7 +15,7 @@ Mage::Mage(int x, int y, std::weak_ptr<Field> field, Side side)
     : BaseHero(100, 10, 3.0, x, y, std::move(field), side)
     , m_mana{ 150 }
     , m_maxMana{ 150 }
-    , m_spell{ std::make_unique<Spell>("Исцеление", 50, 40) }
+    , m_ability{ std::make_unique<HealAbility>() }
 {
     std::cout << "Mage создан\n";
 }
@@ -21,16 +24,18 @@ Mage::Mage(const Mage& other)
     : BaseHero(other)
     , m_mana{ other.m_mana }
     , m_maxMana{ other.m_maxMana }
-    , m_spell{ other.m_spell ? std::make_unique<Spell>(*other.m_spell) : nullptr }
+    , m_ability{ other.m_ability ? other.m_ability->Clone() : nullptr }
+    , m_lastAbilityName{ other.m_lastAbilityName }
 {
-    std::cout << "Mage(копия, глубокое копирование заклинания)\n";
+    std::cout << "Mage(копия, глубокое копирование способности)\n";
 }
 
 Mage::Mage(Mage&& other) noexcept
     : BaseHero(std::move(other))
     , m_mana{ other.m_mana }
     , m_maxMana{ other.m_maxMana }
-    , m_spell{ std::move(other.m_spell) }
+    , m_ability{ std::move(other.m_ability) }
+    , m_lastAbilityName{ std::move(other.m_lastAbilityName) }
 {
     other.m_mana = 0;
     std::cout << "Mage(перемещение)\n";
@@ -44,7 +49,8 @@ Mage& Mage::operator=(const Mage& other)
     BaseHero::operator=(other);
     m_mana = other.m_mana;
     m_maxMana = other.m_maxMana;
-    m_spell = other.m_spell ? std::make_unique<Spell>(*other.m_spell) : nullptr;
+    m_ability = other.m_ability ? other.m_ability->Clone() : nullptr;
+    m_lastAbilityName = other.m_lastAbilityName;
 
     std::cout << "Mage::operator=(копия)\n";
     return *this;
@@ -58,14 +64,15 @@ Mage& Mage::operator=(Mage&& other) noexcept
     BaseHero::operator=(std::move(other));
     m_mana = other.m_mana;
     m_maxMana = other.m_maxMana;
-    m_spell = std::move(other.m_spell);
+     m_ability = std::move(other.m_ability);
+    m_lastAbilityName = std::move(other.m_lastAbilityName);
     other.m_mana = 0;
 
     std::cout << "Mage::operator=(перемещение)\n";
     return *this;
 }
 
-Mage::~Mage()
+Mage::~Mage() noexcept
 {
     std::cout << "Mage уничтожен\n";
 }
@@ -80,37 +87,79 @@ int Mage::GetMaxMana() const
     return m_maxMana;
 }
 
-std::string Mage::GetSpellName() const
+const IAbility* Mage::GetAbility() const
 {
-    return m_spell ? m_spell->GetName() : std::string{ "нет" };
+    return m_ability.get();
 }
 
-bool Mage::CastHeal(BaseHero& target)
+std::string Mage::GetAbilityName() const
 {
-    if (!IsAlive() || !m_spell)
-        return false;
-    if (!target.IsAlive())
-        return false;
-    if (IsEnemy(target))
-        return false;
+    return m_ability ? m_ability->GetName() : std::string{ "нет" };
+}
 
-    const int cost = m_spell->GetManaCost();
+void Mage::SelectAbility(std::unique_ptr<IAbility> ability)
+{
+    if (!ability)
+        return;
+
+    std::cout << "Mage #" << GetId() << " выбирает способность: " << ability->GetName() << '\n';
+    m_ability = std::move(ability);
+}
+
+void Mage::CastActiveAbility(BaseUnit &target)
+{
+    if (!IsAlive())
+        throw HeroCannotAct{ "маг мертв" };
+    if (!m_ability)
+        throw GameError{ "способность не выбрана" };
+    
+    if (HasEffect(EffectType::eStun))
+        throw HeroCannotAct{ "оглушен" };
+    if (HasEffect(EffectType::eWeakness))
+        throw HeroCannotAct{ "бессилен" };
+    
+    if (!target.IsAlive())
+        throw InvalidTarget{ "цель уже мертва" };
+
+    auto* effectTarget = dynamic_cast<IEffectTarget*>(&target);
+    if (!effectTarget)
+        throw InvalidTarget{ "юнит #" + std::to_string(target.GetId()) + " не герой" };
+
+    const bool targetIsAlly = !IsEnemy(target);
+    if (m_ability->TargetsAllies() != targetIsAlly)
+        throw InvalidTarget{ "«" + m_ability->GetName() + (m_ability->TargetsAllies() ? "» применяется только к союзникам" : "» применяется только к врагам") };
+
+    const double dx = target.GetPosX() - GetPosX();
+    const double dy = target.GetPosY() - GetPosY();
+    const double distance = std::sqrt(dx * dx + dy * dy);
+    if (distance > m_ability->GetRange())
+        throw TargetOutOfRange{ distance, m_ability->GetRange()};
+    
+    if (m_ability->GetName() == m_lastAbilityName)
+        throw SameAbilityTwice{ m_ability->GetName() };
+
+    const int cost = m_ability->GetManaCost();
     if (m_mana < cost)
-        return false;
+        throw NotEnoughMana{ m_mana, cost };
 
     m_mana -= cost;
-    target.Heal(m_spell->GetPower());
+    m_ability->Apply(*effectTarget);
+    m_lastAbilityName = m_ability->GetName();
 
-    std::cout << "Mage #" << GetId() << " лечит героя #" << target.GetId()
-              << " на " << m_spell->GetPower() << " HP\n";
-    return true;
+    std::cout << "Mage #" << GetId() << " применяет «" << m_ability->GetName()
+              << "» на юнита #" << target.GetId() << '\n';
+}
+
+void Mage::RestoreMana()
+{
+    m_mana = std::min(m_mana + 20, m_maxMana);
 }
 
 std::string Mage::Describe() const
 {
     return BaseHero::Describe()
          + ", мана " + std::to_string(m_mana) + "/" + std::to_string(m_maxMana)
-         + ", заклинание: " + GetSpellName();
+         + ", способность: " + GetAbilityName();
 }
 
 std::unique_ptr<BaseUnit> Mage::Clone() const

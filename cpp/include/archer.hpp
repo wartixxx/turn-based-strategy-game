@@ -18,10 +18,12 @@ public:
     Archer& operator=(const Archer&) = default;
     Archer& operator=(Archer&&) noexcept = default;
 
-    ~Archer() override;
+    ~Archer() noexcept override;
 
     [[nodiscard]] std::unique_ptr<BaseUnit> Clone() const override;
     [[nodiscard]] std::string Describe() const override;
+
+    [[nodiscard]] std::string GetKind() const { return "лучник"; }
 };
 
 }  // namespace tbs

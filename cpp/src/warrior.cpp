@@ -14,7 +14,7 @@ Warrior::Warrior(int x, int y, std::weak_ptr<Field> field, Side side)
     std::cout << "Warrior создан\n";
 }
 
-Warrior::~Warrior()
+Warrior::~Warrior() noexcept
 {
     std::cout << "Warrior уничтожен\n";
 }

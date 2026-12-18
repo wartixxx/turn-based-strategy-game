@@ -15,6 +15,8 @@ add_executable(game
     src/archer.cpp
     src/mage.cpp
     src/squad.cpp
+    src/healAbility.cpp
+    src/freezeAbility.cpp
 )
 
 target_include_directories(game PRIVATE include)

@@ -123,7 +123,7 @@ BaseUnit& BaseUnit::operator=(BaseUnit&& other) noexcept{
     return *this;
 }
 
-BaseUnit::~BaseUnit()
+BaseUnit::~BaseUnit() noexcept
 {
     std::cout << "BaseUnit уничтожен, id=" << m_id << "\n";
 }
