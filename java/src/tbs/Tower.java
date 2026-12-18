@@ -14,6 +14,11 @@ public final class Tower extends BaseUnit
         System.out.println("Tower(копия)");
     }
 
+    public static String getKind()
+    {
+        return "башня";
+    }
+    
     @Override
     public Tower copy()
     {
