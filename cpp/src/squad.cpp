@@ -12,8 +12,6 @@
 #include <stdexcept>
 #include <algorithm>
 #include <memory>
-#include <numeric>
-#include <iterator>
 
 namespace tbs 
 {
@@ -58,78 +56,37 @@ BaseUnit& Squad::CreateTower(int x, int y)
 
 bool Squad::HasAliveUnits() const
 {
-    return std::ranges::any_of(m_units, [](const std::unique_ptr<BaseUnit>& unit) { return unit->IsAlive(); });
+    return std::any_of(m_units.begin(), m_units.end(), [](const std::unique_ptr<BaseUnit>& unit) { return unit->IsAlive(); });
 }
 
 bool Squad::Contains(const BaseUnit* unit) const
 {
-    return std::ranges::any_of(m_units, [unit](const std::unique_ptr<BaseUnit>& owned) { return owned.get() == unit; });
+    return std::any_of(m_units.begin(), m_units.end(), [unit](const std::unique_ptr<BaseUnit>& owned) { return owned.get() == unit; });
 }
 
 const BaseUnit* Squad::Find(int id) const
 {
-    const auto found = std::ranges::find_if(m_units, [id](const std::unique_ptr<BaseUnit>& unit)
+    for (const auto& unit : m_units)
     {
-        return unit->GetId() == id;
-    });
-    return found == m_units.end() ? nullptr : found->get();
+        if (unit->GetId() == id)
+            return unit.get();
+    }
+    return nullptr;
 }
 
 const BaseUnit* Squad::Find(const Position& pos) const
 {
-    const auto found = std::ranges::find_if(m_units, [&pos](const std::unique_ptr<BaseUnit>& unit)
+    for (const auto& unit : m_units)
     {
-        return unit->GetPosition() == pos;
-    });
-    return found == m_units.end() ? nullptr : found->get();
+        if (unit->GetPosition() == pos)
+            return unit.get();
+    }
+    return nullptr;
 }
 
-std::span<const std::unique_ptr<BaseUnit>> Squad::GetUnits() const
-{   
+const std::vector<std::unique_ptr<BaseUnit>>& Squad::GetUnits() const
+{
     return m_units;
-}
-
-const BaseUnit* Squad::FindWeakest() const
-{
-    const auto found = std::ranges::min_element(m_units, {},
-        [](const std::unique_ptr<BaseUnit>& unit)
-        {
-            return unit->GetHealth();
-        });
-    return found == m_units.end() ? nullptr : found->get();
-}
-
-const BaseUnit* Squad::FindStrongest() const
-{
-    const auto found = std::ranges::max_element(m_units, {},
-        [](const std::unique_ptr<BaseUnit>& unit)
-        {
-            return unit->GetHealth();
-        });
-    return found == m_units.end() ? nullptr : found->get();
-}
-
-
-
-std::vector<int> Squad::GetHealths() const
-{
-    std::vector<int> healths;
-    healths.reserve(m_units.size());
-    std::ranges::transform(m_units, std::back_inserter(healths),
-        [](const std::unique_ptr<BaseUnit>& unit)
-        {
-            return unit->GetHealth();
-        });
-    return healths;
-}
-
-int TotalHealth(std::span<const std::unique_ptr<BaseUnit>> units)
-{
-    return std::accumulate(units.begin(), units.end(), 0,
-        [](int sum, const std::unique_ptr<BaseUnit>& unit)
-        {
-            return sum + unit->GetHealth();
-        });
 }
 
 }  // namespace tbs
