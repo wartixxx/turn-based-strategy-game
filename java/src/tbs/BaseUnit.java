@@ -69,7 +69,7 @@ public abstract class BaseUnit implements Comparable<BaseUnit>
 
     protected String sideName()
     {
-        return side == Side.PLAYER ? "игрок" : "враг";
+        return side.getDisplayName();
     }
 
     protected boolean moveInField(int x, int y)

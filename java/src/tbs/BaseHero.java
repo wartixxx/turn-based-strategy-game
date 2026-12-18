@@ -72,12 +72,7 @@ public abstract class BaseHero extends BaseUnit implements EffectTarget
     @Override
     public boolean hasEffect(EffectType type)
     {
-        for (ActiveEffect effect : effects)
-        {
-            if (effect.getType() == type)
-                return true;
-        }
-        return false;
+        return effects.stream().anyMatch(effect -> effect.getType() == type);
     }
 
     public void beginTurn()
@@ -87,22 +82,22 @@ public abstract class BaseHero extends BaseUnit implements EffectTarget
 
         System.out.println("  начало хода героя #" + getId() + ":");
 
-        for (ActiveEffect effect : effects)
+        effects.forEach(effect ->
         {
-            if (effect.getType() == EffectType.POISON)
+            if (effect.getType() != EffectType.POISON)
+                return;
+
+            int damage = Math.min(effect.getPower(), getHealth() - 1);
+            if (damage > 0)
             {
-                int damage = Math.min(effect.getPower(), getHealth() - 1);
-                if (damage > 0)
-                {
-                    takeDamage(damage);
-                    System.out.println(" отравление: -" + damage + " HP");
-                }
-                else
-                {
-                    System.out.println(" отравление: HP не опускается ниже 1");
-                }
+                takeDamage(damage);
+                System.out.println(" отравление: -" + damage + " HP");
             }
-        }
+            else
+            {
+                System.out.println(" отравление: HP не опускается ниже 1");
+            }
+        });
     }
 
     public void endTurn()
@@ -110,13 +105,13 @@ public abstract class BaseHero extends BaseUnit implements EffectTarget
         if (effects.isEmpty())
             return;
 
-        for (ActiveEffect effect : effects)
+        effects.forEach(effect ->
         {
             effect.decreaseTurns();
             if (effect.getTurnsLeft() <= 0)
                 System.out.println("  эффект " + effect.getType().getDisplayName()
                         + " закончился");
-        }
+        });
 
         effects.removeIf(effect -> effect.getTurnsLeft() <= 0);
     }
