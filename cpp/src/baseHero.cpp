@@ -77,22 +77,22 @@ void BaseHero::BeginTurn()
 
     std::cout << "  начало хода героя #" << GetId() << ":\n";
 
-    std::ranges::for_each(m_effects, [this](const ActiveEffect& effect)
+    for (auto& effect : m_effects)
     {
-        if (effect.m_type != EffectType::ePoison)
-            return;
-
-        const int damage = std::min(effect.m_power, GetHealth() - 1);
-        if (damage > 0)
+        if (effect.m_type == EffectType::ePoison)
         {
-            TakeDamage(damage);
-            std::cout << " отравление: -" << damage << " HP\n";
+            const int damage = std::min(effect.m_power, GetHealth() - 1);
+            if (damage > 0)
+            {
+                TakeDamage(damage);
+                std::cout << " отравление: -" << damage << " HP\n";
+            }
+            else 
+            {
+                std::cout << " отравление: HP не опускается ниже 1\n";
+            }
         }
-        else
-        {
-            std::cout << " отравление: HP не опускается ниже 1\n";
-        }
-    });
+    }
 }
 
 void BaseHero::EndTurn()
@@ -100,12 +100,12 @@ void BaseHero::EndTurn()
     if (m_effects.empty())
         return;
 
-    std::ranges::for_each(m_effects, [](ActiveEffect& effect)
+    for (auto& effect : m_effects)
     {
         --effect.m_turnsLeft;
-        if (effect.m_turnsLeft <= 0)
+        if (effect.m_turnsLeft <= 0 )
             std::cout << "  эффект " << ToString(effect.m_type) << " закончился\n";
-    });
+    }
 
     std::erase_if(m_effects, [](const ActiveEffect& effect)
     {
