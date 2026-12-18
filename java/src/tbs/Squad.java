@@ -1,8 +1,6 @@
 package tbs;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 
 public class Squad
@@ -61,48 +59,26 @@ public class Squad
 
     public BaseUnit find(int id)
     {
-        return units.stream()
-                .filter(unit -> unit.getId() == id)
-                .findFirst()
-                .orElse(null);
+        for (BaseUnit unit : units)
+        {
+            if (unit.getId() == id)
+                return unit;
+        }
+        return null;
     }
 
     public BaseUnit find(Position pos)
     {
-        return units.stream()
-                .filter(unit -> unit.getPosition().equals(pos))
-                .findFirst()
-                .orElse(null);
-    }
-
-    public BaseUnit findWeakest()
-    {
-        if (units.isEmpty())
-            return null;
-        return Collections.min(units, Comparator.comparingInt(BaseUnit::getHealth));
-    }
-
-    public BaseUnit findStrongest()
-    {
-        if (units.isEmpty())
-            return null;
-        return Collections.max(units, Comparator.comparingInt(BaseUnit::getHealth));
-    }
-
-    public List<Integer> getHealths()
-    {
-        return units.stream()
-                .map(BaseUnit::getHealth)
-                .toList();
+        for (BaseUnit unit : units)
+        {
+            if (unit.getPosition().equals(pos))
+                return unit;
+        }
+        return null;
     }
 
     public List<BaseUnit> getUnits()
     {
-        return Collections.unmodifiableList(units.subList(0, units.size()));
-    }
-
-    public static int totalHealth(List<BaseUnit> units)
-    {
-        return units.stream().mapToInt(BaseUnit::getHealth).sum();
+        return List.copyOf(units);
     }
 }
