@@ -58,6 +58,7 @@ public class Main
         Tower tower = enemies.createTower(9, 9);
 
         warrior.takeDamage(60);
+        archer.takeDamage(30);
 
         System.out.println("\n1. Отряд игрока");
         players.getUnits().forEach(unit -> System.out.println("  " + unit));
@@ -157,6 +158,14 @@ public class Main
         if (strongest != null)
             System.out.println("  больше всего HP у врага: " + strongest);
 
+        BaseUnit byId = players.find(warrior.getId());
+        if (byId != null)
+            System.out.println("  поиск по id " + warrior.getId() + ": " + byId);
+
+        BaseUnit byPos = players.find(new Position(2, 1));
+        if (byPos != null)
+            System.out.println("  поиск по позиции (2, 1): " + byPos);
+        
         List<Integer> healths = players.getHealths();
         System.out.print("  здоровье отряда: ");
         printAll(healths);
