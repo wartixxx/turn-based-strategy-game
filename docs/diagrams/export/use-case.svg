@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="250" y="40" width="770" height="640" fill="none" stroke="#000" stroke-width="1.4"/>
+<text x="264" y="62" font-family="DejaVu Sans" font-size="12" font-weight="bold" font-style="normal" fill="#000" text-anchor="start">Пошаговая стратегическая игра (бой)</text>
+<circle cx="90" cy="370" r="9" fill="#fff" stroke="#000" stroke-width="1.3"/>
+<line x1="90" y1="379" x2="90" y2="402" stroke="#000" stroke-width="1.3"/>
+<line x1="76" y1="387" x2="104" y2="387" stroke="#000" stroke-width="1.3"/>
+<line x1="90" y1="402" x2="78" y2="420" stroke="#000" stroke-width="1.3"/>
+<line x1="90" y1="402" x2="102" y2="420" stroke="#000" stroke-width="1.3"/>
+<text x="90" y="436" font-family="DejaVu Sans" font-size="11" font-weight="bold" font-style="normal" fill="#000" text-anchor="middle">Игрок</text>
+<ellipse cx="500.0" cy="115.0" rx="120.0" ry="35.0" fill="#ffffff" stroke="#000000" stroke-width="1.3"/>
+<text x="500.0" y="119.0" font-family="DejaVu Sans" font-size="11" font-weight="normal" font-style="normal" fill="#000" text-anchor="middle">Начать уровень</text>
+<ellipse cx="500.0" cy="225.0" rx="120.0" ry="35.0" fill="#ffffff" stroke="#000000" stroke-width="1.3"/>
+<text x="500.0" y="229.0" font-family="DejaVu Sans" font-size="11" font-weight="normal" font-style="normal" fill="#000" text-anchor="middle">Провести бой</text>
+<ellipse cx="505.0" cy="355.0" rx="135.0" ry="45.0" fill="#ffffff" stroke="#000000" stroke-width="1.3"/>
+<text x="505.0" y="347.0" font-family="DejaVu Sans" font-size="11" font-weight="normal" font-style="normal" fill="#000" text-anchor="middle">Совершить ход героем</text>
+<text x="505.0" y="362.0" font-family="DejaVu Sans" font-size="8.5" font-weight="normal" font-style="italic" fill="#000" text-anchor="middle">extension points:</text>
+<text x="505.0" y="373.0" font-family="DejaVu Sans" font-size="8.5" font-weight="normal" font-style="italic" fill="#000" text-anchor="middle">применение способности</text>
+<ellipse cx="495.0" cy="490.0" rx="145.0" ry="40.0" fill="#ffffff" stroke="#000000" stroke-width="1.3"/>
+<text x="495.0" y="494.0" font-family="DejaVu Sans" font-size="11" font-weight="normal" font-style="normal" fill="#000" text-anchor="middle">Применить способность мага</text>
+<ellipse cx="500.0" cy="615.0" rx="130.0" ry="35.0" fill="#ffffff" stroke="#000000" stroke-width="1.3"/>
+<text x="500.0" y="619.0" font-family="DejaVu Sans" font-size="11" font-weight="normal" font-style="normal" fill="#000" text-anchor="middle">Оценить обстановку боя</text>
+<ellipse cx="835.0" cy="315.0" rx="135.0" ry="45.0" fill="#ffffff" stroke="#000000" stroke-width="1.3"/>
+<text x="835.0" y="319.0" font-family="DejaVu Sans" font-size="11" font-weight="normal" font-style="normal" fill="#000" text-anchor="middle">Проверить допустимость действия</text>
+<rect x="515" y="400" width="190" height="48" fill="#ffffff" stroke="#000" stroke-width="1"/>
+<path d="M705,400 L705,410 L695,400 Z" fill="#fff" stroke="#000"/>
+<text x="521" y="411" font-family="DejaVu Sans" font-size="8" font-weight="normal" font-style="normal" fill="#000" text-anchor="start">condition:</text>
+<text x="521" y="422" font-family="DejaVu Sans" font-size="8" font-weight="normal" font-style="normal" fill="#000" text-anchor="start">{в очереди маг, маны хватает,</text>
+<text x="521" y="433" font-family="DejaVu Sans" font-size="8" font-weight="normal" font-style="normal" fill="#000" text-anchor="start">способность не та же,</text>
+<text x="521" y="444" font-family="DejaVu Sans" font-size="8" font-weight="normal" font-style="normal" fill="#000" text-anchor="start">что в прошлый ход}</text>
+<polyline points="110.0,400.0 380.0,115.0" fill="none" stroke="#000" stroke-width="1.3"/>
+<polyline points="110.0,400.0 380.0,225.0" fill="none" stroke="#000" stroke-width="1.3"/>
+<polyline points="110.0,400.0 370.0,355.0" fill="none" stroke="#000" stroke-width="1.3"/>
+<polyline points="110.0,400.0 370.0,615.0" fill="none" stroke="#000" stroke-width="1.3"/>
+<polyline points="620.0,225.0 835.0,225.0 835.0,270.0" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="722" y="216" font-family="DejaVu Sans" font-size="9.5" font-weight="normal" font-style="normal" fill="#000" text-anchor="middle">«include»</text>
+<polyline points="640.0,355.0 670.0,355.0 670.0,315.0 700.0,315.0" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="654" y="300" font-family="DejaVu Sans" font-size="9.5" font-weight="normal" font-style="normal" fill="#000" text-anchor="middle">«include»</text>
+<polyline points="495.0,450.0 495.0,400.0" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="485" y="432" font-family="DejaVu Sans" font-size="9.5" font-weight="normal" font-style="normal" fill="#000" text-anchor="end">«extend»</text>
+<polyline points="515.0,424.0 495.0,424.0" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="6,4"/>
+</svg>

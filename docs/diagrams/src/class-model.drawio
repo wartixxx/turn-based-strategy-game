@@ -1,0 +1,366 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="class-model" name="class-model">
+    <mxGraphModel dx="1296" dy="2418" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="1280" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="level" parent="1" style="fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=24;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontSize=11;whiteSpace=wrap;fillColor=#f2f2f2;fontFamily=Arial;fontColor=#263238;" value="Level" vertex="1">
+          <mxGeometry height="105" width="250" x="40" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="level_r0" parent="level" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="- fieldSize : int&lt;br&gt;- victoryCondition : VictoryCondition&lt;br&gt;- difficulty : int" vertex="1">
+          <mxGeometry height="47" width="250" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="level_r1" parent="level" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="+ Setup(battle : Battle) : void&lt;br&gt;+ IsVictoryMet(squads : Squad[2]) : bool" vertex="1">
+          <mxGeometry height="34" width="250" y="71" as="geometry" />
+        </mxCell>
+        <mxCell id="battle" parent="1" style="fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=24;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontSize=11;whiteSpace=wrap;fillColor=#f2f2f2;fontFamily=Arial;fontColor=#263238;" value="Battle" vertex="1">
+          <mxGeometry height="118" width="310" x="350" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="battle_r0" parent="battle" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="- seed : int&lt;br&gt;- finished : bool" vertex="1">
+          <mxGeometry height="34" width="310" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="battle_r1" parent="battle" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="+ Start(level : Level) : void&lt;br&gt;+ NextTurn() : void&lt;br&gt;+ CheckVictory() : Side&lt;br&gt;+ IsFinished() : bool" vertex="1">
+          <mxGeometry height="60" width="310" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="queue" parent="1" style="fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=24;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontSize=11;whiteSpace=wrap;fillColor=#f2f2f2;fontFamily=Arial;fontColor=#263238;" value="TurnQueue" vertex="1">
+          <mxGeometry height="152" width="300" x="730" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="queue_r0" parent="queue" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="- order : int[1..*] {ordered}&lt;br&gt;- seed : int" vertex="1">
+          <mxGeometry height="34" width="300" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="queue_r1" parent="queue" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="+ Build(units : Squad[2], seed : int) : void&lt;br&gt;+ Next() : BaseUnit*&lt;br&gt;+ SkipDead() : void&lt;br&gt;+ Remove(unit : BaseUnit) : void" vertex="1">
+          <mxGeometry height="60" width="300" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="queue_r2" parent="queue" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="{порядок не меняется до конца боя}&lt;br&gt;{выбывший юнит пропускается}" vertex="1">
+          <mxGeometry height="34" width="300" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="field" parent="1" style="fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=24;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontSize=11;whiteSpace=wrap;fillColor=#f2f2f2;fontFamily=Arial;fontColor=#263238;" value="Field" vertex="1">
+          <mxGeometry height="92" width="280" x="1090" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="field_r0" parent="field" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="- size : int" vertex="1">
+          <mxGeometry height="21" width="280" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="field_r1" parent="field" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="+ IsInside(pos : Position) : bool&lt;br&gt;+ Distance(a : Position, b : Position) : double&lt;br&gt;+ IsFree(pos : Position) : bool" vertex="1">
+          <mxGeometry height="47" width="280" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="squad" parent="1" style="fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=24;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontSize=11;whiteSpace=wrap;fillColor=#f2f2f2;fontFamily=Arial;fontColor=#263238;" value="Squad" vertex="1">
+          <mxGeometry height="144" width="320" x="350" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="squad_r0" parent="squad" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="- side : Side" vertex="1">
+          <mxGeometry height="21" width="320" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="squad_r1" parent="squad" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="+ CreateWarrior(pos : Position) : BaseUnit&amp;&lt;br&gt;+ CreateArcher(pos : Position) : BaseUnit&amp;&lt;br&gt;+ CreateMage(pos : Position) : BaseUnit&amp;&lt;br&gt;+ CreateTower(pos : Position) : BaseUnit&amp;&lt;br&gt;+ HasAliveUnits() : bool&lt;br&gt;+ FindWeakest() : BaseUnit*&lt;br&gt;+ Find(pos : Position) : BaseUnit*" vertex="1">
+          <mxGeometry height="99" width="320" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="baseunit" parent="1" style="fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontSize=11;whiteSpace=wrap;fillColor=#f2f2f2;fontFamily=Arial;fontColor=#263238;" value="&lt;i&gt;BaseUnit&lt;/i&gt;&lt;br&gt;{abstract}" vertex="1">
+          <mxGeometry height="268" width="360" x="640" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="baseunit_r0" parent="baseunit" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="- id : int&lt;br&gt;- health : int&lt;br&gt;- maxHealth : int&lt;br&gt;- attackDamage : int&lt;br&gt;- attackRange : double&lt;br&gt;- position : Position&lt;br&gt;- side : Side" vertex="1">
+          <mxGeometry height="99" width="360" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="baseunit_r1" parent="baseunit" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="+ IsAlive() : bool&lt;br&gt;+ Attack(target : BaseUnit&amp;) : void&lt;br&gt;+ TakeDamage(damage : int) : void&lt;br&gt;+ CanReach(target : BaseUnit&amp;) : bool&lt;br&gt;+ IsEnemy(other : BaseUnit&amp;) : bool&lt;br&gt;+ Clone() : BaseUnit* {abstract}&lt;br&gt;+ Describe() : string {abstract}" vertex="1">
+          <mxGeometry height="99" width="360" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="baseunit_r2" parent="baseunit" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="{0 &lt;= health &lt;= maxHealth}&lt;br&gt;{distance(target) &lt;= attackRange}" vertex="1">
+          <mxGeometry height="34" width="360" y="234" as="geometry" />
+        </mxCell>
+        <mxCell id="basehero" parent="1" style="fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontSize=11;whiteSpace=wrap;fillColor=#f2f2f2;fontFamily=Arial;fontColor=#263238;" value="&lt;i&gt;BaseHero&lt;/i&gt;&lt;br&gt;{abstract}" vertex="1">
+          <mxGeometry height="216" width="430" x="270" y="780" as="geometry" />
+        </mxCell>
+        <mxCell id="basehero_r0" parent="basehero" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="- effects : ActiveEffect[0..*]" vertex="1">
+          <mxGeometry height="21" width="430" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="basehero_r1" parent="basehero" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="+ MoveTo(pos : Position) : bool&lt;br&gt;+ Heal(amount : int) : void&lt;br&gt;+ TakeSpellDamage(damage : int) : void&lt;br&gt;+ HealFromSpell(amount : int) : void&lt;br&gt;+ AddEffect(type : EffectType, turns : int, power : int) : void&lt;br&gt;+ ClearEffects() : void&lt;br&gt;+ HasEffect(type : EffectType) : bool&lt;br&gt;+ BeginTurn() : void&lt;br&gt;+ EndTurn() : void" vertex="1">
+          <mxGeometry height="125" width="430" y="57" as="geometry" />
+        </mxCell>
+        <mxCell id="basehero_r2" parent="basehero" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="{яд не опускает HP ниже 1}&lt;br&gt;{эффекты снимаются при смерти}" vertex="1">
+          <mxGeometry height="34" width="430" y="182" as="geometry" />
+        </mxCell>
+        <mxCell id="tower" parent="1" style="fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=24;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontSize=11;whiteSpace=wrap;fillColor=#f2f2f2;fontFamily=Arial;fontColor=#263238;" value="Tower" vertex="1">
+          <mxGeometry height="100" width="280" x="1000" y="780" as="geometry" />
+        </mxCell>
+        <mxCell id="tower_r0" parent="tower" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="" vertex="1">
+          <mxGeometry height="8" width="280" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tower_r1" parent="tower" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="+ ChooseTarget(enemies : Squad&amp;) : BaseUnit*&lt;br&gt;+ Clone() : BaseUnit*&lt;br&gt;+ Describe() : string" vertex="1">
+          <mxGeometry height="47" width="280" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="tower_r2" parent="tower" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="{башня неподвижна}" vertex="1">
+          <mxGeometry height="21" width="280" y="79" as="geometry" />
+        </mxCell>
+        <mxCell id="warrior" parent="1" style="fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=24;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontSize=11;whiteSpace=wrap;fillColor=#f2f2f2;fontFamily=Arial;fontColor=#263238;" value="Warrior" vertex="1">
+          <mxGeometry height="66" width="220" x="40" y="1020" as="geometry" />
+        </mxCell>
+        <mxCell id="warrior_r0" parent="warrior" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="" vertex="1">
+          <mxGeometry height="8" width="220" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="warrior_r1" parent="warrior" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="+ Clone() : BaseUnit*&lt;br&gt;+ Describe() : string" vertex="1">
+          <mxGeometry height="34" width="220" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="archer" parent="1" style="fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=24;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontSize=11;whiteSpace=wrap;fillColor=#f2f2f2;fontFamily=Arial;fontColor=#263238;" value="Archer" vertex="1">
+          <mxGeometry height="66" width="220" x="300" y="1020" as="geometry" />
+        </mxCell>
+        <mxCell id="archer_r0" parent="archer" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="" vertex="1">
+          <mxGeometry height="8" width="220" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="archer_r1" parent="archer" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="+ Clone() : BaseUnit*&lt;br&gt;+ Describe() : string" vertex="1">
+          <mxGeometry height="34" width="220" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="mage" parent="1" style="fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=24;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontSize=11;whiteSpace=wrap;fillColor=#f2f2f2;fontFamily=Arial;fontColor=#263238;" value="Mage" vertex="1">
+          <mxGeometry height="191" width="340" x="560" y="1020" as="geometry" />
+        </mxCell>
+        <mxCell id="mage_r0" parent="mage" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="- mana : int&lt;br&gt;- maxMana : int&lt;br&gt;- lastAbility : string" vertex="1">
+          <mxGeometry height="47" width="340" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="mage_r1" parent="mage" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="+ SelectAbility(ability : IAbility) : void&lt;br&gt;+ CastActiveAbility(target : BaseUnit&amp;) : void&lt;br&gt;+ RestoreMana() : void&lt;br&gt;+ Clone() : BaseUnit*&lt;br&gt;+ Describe() : string" vertex="1">
+          <mxGeometry height="73" width="340" y="71" as="geometry" />
+        </mxCell>
+        <mxCell id="mage_r2" parent="mage" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="{0 &lt;= mana &lt;= maxMana}&lt;br&gt;{mana &gt;= ability.manaCost}&lt;br&gt;{ability != lastAbility}" vertex="1">
+          <mxGeometry height="47" width="340" y="144" as="geometry" />
+        </mxCell>
+        <mxCell id="iabi" parent="1" style="fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontSize=11;whiteSpace=wrap;fillColor=#f2f2f2;fontFamily=Arial;fontColor=#263238;" value="«interface»&lt;br&gt;&lt;i&gt;IAbility&lt;/i&gt;" vertex="1">
+          <mxGeometry height="117" width="320" x="1450" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="iabi_r0" parent="iabi" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="" vertex="1">
+          <mxGeometry height="8" width="320" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="iabi_r1" parent="iabi" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="+ Apply(target : IEffectTarget&amp;) : void&lt;br&gt;+ Clone() : IAbility*&lt;br&gt;+ ManaCost() : int {query}&lt;br&gt;+ Range() : double {query}&lt;br&gt;+ TargetsAllies() : bool {query}" vertex="1">
+          <mxGeometry height="73" width="320" y="44" as="geometry" />
+        </mxCell>
+        <mxCell id="baseabi" parent="1" style="fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontSize=11;whiteSpace=wrap;fillColor=#f2f2f2;fontFamily=Arial;fontColor=#263238;" value="&lt;i&gt;BaseAbility&lt;/i&gt;&lt;br&gt;{abstract}" vertex="1">
+          <mxGeometry height="104" width="320" x="1450" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="baseabi_r0" parent="baseabi" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="# name : string&lt;br&gt;# manaCost : int&lt;br&gt;# range : double&lt;br&gt;# targetsAllies : bool" vertex="1">
+          <mxGeometry height="60" width="320" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="baseabi_r1" parent="baseabi" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="" vertex="1">
+          <mxGeometry height="8" width="320" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="freeze" parent="1" style="fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=24;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontSize=11;whiteSpace=wrap;fillColor=#f2f2f2;fontFamily=Arial;fontColor=#263238;" value="FreezeAbility" vertex="1">
+          <mxGeometry height="79" width="260" x="1620" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="freeze_r0" parent="freeze" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="- damage : int" vertex="1">
+          <mxGeometry height="21" width="260" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="freeze_r1" parent="freeze" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="+ Apply(target : IEffectTarget&amp;) : void&lt;br&gt;+ Clone() : IAbility*" vertex="1">
+          <mxGeometry height="34" width="260" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="snake" parent="1" style="fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=24;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontSize=11;whiteSpace=wrap;fillColor=#f2f2f2;fontFamily=Arial;fontColor=#263238;" value="SnakeBiteAbility" vertex="1">
+          <mxGeometry height="105" width="260" x="1620" y="714" as="geometry" />
+        </mxCell>
+        <mxCell id="snake_r0" parent="snake" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="- damage : int&lt;br&gt;- poisonDamage : int&lt;br&gt;- poisonTurns : int" vertex="1">
+          <mxGeometry height="47" width="260" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="snake_r1" parent="snake" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="+ Apply(target : IEffectTarget&amp;) : void&lt;br&gt;+ Clone() : IAbility*" vertex="1">
+          <mxGeometry height="34" width="260" y="71" as="geometry" />
+        </mxCell>
+        <mxCell id="explosion" parent="1" style="fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=24;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontSize=11;whiteSpace=wrap;fillColor=#f2f2f2;fontFamily=Arial;fontColor=#263238;" value="ExplosionAbility" vertex="1">
+          <mxGeometry height="79" width="260" x="1620" y="834" as="geometry" />
+        </mxCell>
+        <mxCell id="explosion_r0" parent="explosion" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="- damage : int" vertex="1">
+          <mxGeometry height="21" width="260" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="explosion_r1" parent="explosion" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="+ Apply(target : IEffectTarget&amp;) : void&lt;br&gt;+ Clone() : IAbility*" vertex="1">
+          <mxGeometry height="34" width="260" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="electric" parent="1" style="fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=24;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontSize=11;whiteSpace=wrap;fillColor=#f2f2f2;fontFamily=Arial;fontColor=#263238;" value="ElectricChargeAbility" vertex="1">
+          <mxGeometry height="79" width="260" x="1620" y="928" as="geometry" />
+        </mxCell>
+        <mxCell id="electric_r0" parent="electric" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="- damage : int" vertex="1">
+          <mxGeometry height="21" width="260" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="electric_r1" parent="electric" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="+ Apply(target : IEffectTarget&amp;) : void&lt;br&gt;+ Clone() : IAbility*" vertex="1">
+          <mxGeometry height="34" width="260" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="heal" parent="1" style="fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=24;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontSize=11;whiteSpace=wrap;fillColor=#f2f2f2;fontFamily=Arial;fontColor=#263238;" value="HealAbility" vertex="1">
+          <mxGeometry height="79" width="260" x="1620" y="1022" as="geometry" />
+        </mxCell>
+        <mxCell id="heal_r0" parent="heal" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="- healPower : int" vertex="1">
+          <mxGeometry height="21" width="260" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="heal_r1" parent="heal" style="strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=3;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="+ Apply(target : IEffectTarget&amp;) : void&lt;br&gt;+ Clone() : IAbility*" vertex="1">
+          <mxGeometry height="34" width="260" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="level" style="endArrow=open;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="battle">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="battle" style="startArrow=diamond;startFill=1;startSize=14;endArrow=none;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="queue">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="battle" style="startArrow=diamond;startFill=1;startSize=14;endArrow=none;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="squad">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="battle" style="edgeStyle=orthogonalEdgeStyle;startArrow=diamond;startFill=1;startSize=14;endArrow=none;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="field">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="530" y="20" />
+              <mxPoint x="1230" y="20" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="squad" style="edgeStyle=orthogonalEdgeStyle;startArrow=diamond;startFill=1;startSize=14;endArrow=none;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="baseunit">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="510" y="430" />
+              <mxPoint x="820" y="430" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="t11" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="field">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1240" y="560" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="queue" style="startArrow=diamond;startFill=0;startSize=14;endArrow=none;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="baseunit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="basehero" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="baseunit">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="485" y="755" />
+              <mxPoint x="760" y="755" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="tower" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="baseunit">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1060" y="760" />
+              <mxPoint x="940" y="760" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="warrior" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="basehero">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="150" y="1008" />
+              <mxPoint x="485" y="1008" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="archer" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="basehero">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="1008" />
+              <mxPoint x="485" y="1008" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="mage" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="basehero">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="730" y="1008" />
+              <mxPoint x="485" y="1008" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="mage" style="edgeStyle=orthogonalEdgeStyle;startArrow=diamond;startFill=1;startSize=14;endArrow=none;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="iabi">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1320" y="1080" />
+              <mxPoint x="1320" y="355" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="baseabi" style="endArrow=block;endFill=0;dashed=1;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="iabi">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="freeze" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="baseabi">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1610" y="659" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="snake" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="baseabi">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1580" y="766" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e16" edge="1" parent="1" source="explosion" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="baseabi">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1550" y="873" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e17" edge="1" parent="1" source="electric" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="baseabi">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1520" y="967" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e18" edge="1" parent="1" source="heal" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="baseabi">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1490" y="1061" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t0" parent="1" style="html=1;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontFamily=Arial;fontColor=#263238;" value="Диаграмма классов проекта" vertex="1">
+          <mxGeometry height="16" width="175" x="40" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="t1" parent="1" style="html=1;align=left;verticalAlign=middle;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="1" vertex="1">
+          <mxGeometry height="16" width="20" x="300" y="77" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" parent="1" style="html=1;align=right;verticalAlign=middle;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="28" x="314" y="77" as="geometry" />
+        </mxCell>
+        <mxCell id="t3" parent="1" style="html=1;align=left;verticalAlign=middle;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="1" vertex="1">
+          <mxGeometry height="16" width="20" x="670" y="77" as="geometry" />
+        </mxCell>
+        <mxCell id="t4" parent="1" style="html=1;align=right;verticalAlign=middle;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="1" vertex="1">
+          <mxGeometry height="16" width="20" x="702" y="77" as="geometry" />
+        </mxCell>
+        <mxCell id="t5" parent="1" style="html=1;align=left;verticalAlign=middle;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="1" vertex="1">
+          <mxGeometry height="16" width="20" x="485" y="164" as="geometry" />
+        </mxCell>
+        <mxCell id="t6" parent="1" style="html=1;align=left;verticalAlign=middle;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="2" vertex="1">
+          <mxGeometry height="16" width="20" x="521" y="224" as="geometry" />
+        </mxCell>
+        <mxCell id="t7" parent="1" style="html=1;align=left;verticalAlign=middle;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="1" vertex="1">
+          <mxGeometry height="16" width="20" x="545" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="t8" parent="1" style="html=1;align=left;verticalAlign=middle;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="1" vertex="1">
+          <mxGeometry height="16" width="20" x="1245" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="t9" parent="1" style="html=1;align=left;verticalAlign=middle;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="1" vertex="1">
+          <mxGeometry height="16" width="20" x="490" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="t10" parent="1" style="html=1;align=left;verticalAlign=middle;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="1..*" vertex="1">
+          <mxGeometry height="16" width="28" x="832" y="454" as="geometry" />
+        </mxCell>
+        <mxCell id="t12" parent="1" style="html=1;align=left;verticalAlign=middle;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="1" vertex="1">
+          <mxGeometry height="16" width="20" x="1252" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="t13" parent="1" style="html=1;align=left;verticalAlign=middle;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="1" vertex="1">
+          <mxGeometry height="16" width="20" x="862" y="198" as="geometry" />
+        </mxCell>
+        <mxCell id="t14" parent="1" style="html=1;align=left;verticalAlign=middle;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="1..*" vertex="1">
+          <mxGeometry height="16" width="28" x="892" y="454" as="geometry" />
+        </mxCell>
+        <mxCell id="t15" parent="1" style="html=1;align=left;verticalAlign=middle;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="1" vertex="1">
+          <mxGeometry height="16" width="20" x="910" y="1062" as="geometry" />
+        </mxCell>
+        <mxCell id="t16" parent="1" style="html=1;align=right;verticalAlign=middle;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="0..1" vertex="1">
+          <mxGeometry height="16" width="28" x="1414" y="336" as="geometry" />
+        </mxCell>
+        <mxCell id="7IYuWsdr-5PLOphv-Znp-1" edge="1" parent="1" source="baseunit" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;html=1;rounded=0;fontFamily=Arial;fontColor=#263238;strokeColor=#607d8b;strokeWidth=1.2;fontSize=10;" target="t11" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+            <mxPoint x="1000" y="560" as="sourcePoint" />
+            <mxPoint x="1240" y="132" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t11" parent="1" style="html=1;align=left;verticalAlign=middle;fontSize=9.5;fontFamily=Arial;fontColor=#263238;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="28" x="1180" y="632" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
