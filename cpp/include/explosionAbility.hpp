@@ -1,7 +1,6 @@
 #pragma once
 
 #include "baseAbility.hpp"
-#include "baseUnit.hpp"
 #include "iAbility.hpp"
 #include "iEffectTarget.hpp"
 
@@ -16,7 +15,7 @@ private:
 public:
     ExplosionAbility();
 
-    [[nodiscard]] std::unique_ptr<IAbility> Clone() const;
+    [[nodiscard]] std::unique_ptr<IAbility> Clone() const override;
     void Apply(IEffectTarget& target) const override;
 };
 

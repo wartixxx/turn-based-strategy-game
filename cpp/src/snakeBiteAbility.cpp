@@ -5,7 +5,6 @@
 #include "iEffectTarget.hpp"
 
 #include <memory>
-#include <tuple>
 
 namespace tbs
 {
