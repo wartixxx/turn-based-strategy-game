@@ -1,8 +1,6 @@
 #include "field.hpp"
 
-#include "baseUnit.hpp"
-#include "squad.hpp"
-
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
@@ -39,18 +37,22 @@ double Field::Distance(int x1, int y1, int x2, int y2) const
     return std::sqrt(x * x + y * y);
 }
 
-bool Field::IsFree(const Position& pos, const Squad& players, const Squad& enemies) const
+bool Field::IsFree(const Position& pos) const
 {
-    if (!IsInside(pos.GetX(), pos.GetY()))
-        return false;
+    return IsInside(pos.GetX(), pos.GetY())
+        && std::ranges::find(m_occupied, pos) == m_occupied.end();
+}
 
-    const auto occupied = [&pos](const Squad& squad)
-    {
-        const BaseUnit* unit = squad.Find(pos);
-        return unit != nullptr && unit->IsAlive();
-    };
+void Field::Occupy(const Position& pos)
+{
+    if (!IsFree(pos))
+        throw std::invalid_argument("cell must be inside the field and free");
+    m_occupied.push_back(pos);
+}
 
-    return !occupied(players) && !occupied(enemies);
+void Field::Vacate(const Position& pos)
+{
+    std::erase(m_occupied, pos);
 }
 
 }  // namespace tbs

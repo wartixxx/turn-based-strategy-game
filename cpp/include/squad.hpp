@@ -34,6 +34,8 @@ public:
     [[nodiscard]] bool Contains(const BaseUnit* unit) const;
     [[nodiscard]] const BaseUnit* Find(int id) const;
     [[nodiscard]] const BaseUnit* Find(const Position& pos) const;
+    [[nodiscard]] BaseUnit* Find(int id);
+    [[nodiscard]] BaseUnit* Find(const Position& pos);
     [[nodiscard]] const BaseUnit* FindWeakest() const;
     [[nodiscard]] const BaseUnit* FindStrongest() const;
     [[nodiscard]] std::vector<int> GetHealths() const;

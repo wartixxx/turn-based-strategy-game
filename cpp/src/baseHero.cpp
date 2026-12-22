@@ -1,10 +1,12 @@
 #include "baseHero.hpp"
 #include "effectType.hpp"
+#include "gameError.hpp"
 
+#include <algorithm>
+#include <cstdlib>
 #include <iostream>
 #include <memory>
 #include <utility>
-#include <algorithm>
 
 namespace tbs
 {
@@ -24,12 +26,60 @@ bool BaseHero::MoveTo(int x, int y)
 {
     if (!IsAlive())
         return false;
+    if (HasEffect(EffectType::eStun))
+    {
+        std::cout << "  оглушение: действие пропущено\n";
+        return false;
+    }
     if (HasEffect(EffectType::eRoots))
     {
         std::cout << "  оковы: перемещение запрещено\n";
         return false;
     }
-    return MoveInField(x, y);
+    if (m_movePoints <= 0)
+    {
+        std::cout << "  нет очков перемещения\n";
+        return false;
+    }
+
+    const int dx = std::abs(x - GetPosX());
+    const int dy = std::abs(y - GetPosY());
+    const bool adjacent = dx <= 1 && dy <= 1;
+    const bool doubleStraight = (dx == 2 && dy == 0) || (dx == 0 && dy == 2);
+    if ((dx == 0 && dy == 0) || (!adjacent && !doubleStraight))
+    {
+        std::cout << "  перемещение возможно на соседнюю клетку или на две клетки прямо\n";
+        return false;
+    }
+
+    const int cost = ((dx == 1 && dy == 1) || doubleStraight) ? 2 : 1;
+    if (m_movePoints < cost)
+    {
+        std::cout << "  нет очков перемещения для этого шага\n";
+        return false;
+    }
+
+    if (doubleStraight)
+    {
+        const int stepX = (x > GetPosX()) - (x < GetPosX());
+        const int stepY = (y > GetPosY()) - (y < GetPosY());
+        const int middleX = GetPosX() + stepX;
+        const int middleY = GetPosY() + stepY;
+        if (!IsCellFree(middleX, middleY))
+        {
+            std::cout << "  путь заблокирован\n";
+            return false;
+        }
+    }
+
+    if (!MoveInField(x, y))
+    {
+        std::cout << "  клетка (" << x << ", " << y << ") недоступна\n";
+        return false;
+    }
+
+    m_movePoints -= cost;
+    return true;
 }
 
 void BaseHero::Heal(int amount)
@@ -41,12 +91,28 @@ void BaseHero::Heal(int amount)
 
 void BaseHero::TakeDamage(int damage)
 {
+    if (!IsAlive())
+        return;
+
     BaseUnit::TakeDamage(damage);
     if (IsAlive())
         return;
 
     std::cout << "  герой #" << GetId() << " погиб\n";
     ClearEffects();
+}
+
+void BaseHero::Attack(BaseUnit& target)
+{
+    if (HasEffect(EffectType::eStun))
+        throw HeroCannotAct{ "оглушен" };
+    if (HasEffect(EffectType::eWeakness))
+        throw HeroCannotAct{ "бессилен" };
+    if (m_actionPoints <= 0)
+        throw HeroCannotAct{ "нет очков действия" };
+
+    BaseUnit::Attack(target);
+    --m_actionPoints;
 }
 
 void BaseHero::TakeSpellDamage(int damage)
@@ -56,11 +122,16 @@ void BaseHero::TakeSpellDamage(int damage)
 
 void BaseHero::HealFromSpell(int amount)
 {
+    if (!IsAlive())
+        return;
     RestoreHealth(amount);
 }
 
 void BaseHero::AddEffect(EffectType type, int turns, int power)
 {
+    if (!IsAlive())
+        return;
+
     m_effects.push_back({type, turns, power});
     std::cout << " эффект: " << ToString(type) << " (" << turns << " x.)\n";
 }
@@ -81,7 +152,10 @@ bool BaseHero::HasEffect(EffectType type) const
 
 void BaseHero::BeginTurn()
 {
-    if (m_effects.empty())
+    m_movePoints = 2;
+    m_actionPoints = 1;
+
+    if (!IsAlive() || m_effects.empty())
         return;
 
     std::cout << "  начало хода героя #" << GetId() << ":\n";
@@ -106,6 +180,9 @@ void BaseHero::BeginTurn()
 
 void BaseHero::EndTurn()
 {
+    m_movePoints = 0;
+    m_actionPoints = 0;
+
     if (m_effects.empty())
         return;
 
@@ -120,6 +197,28 @@ void BaseHero::EndTurn()
     {
         return effect.m_turnsLeft <= 0;
     });
+}
+
+int BaseHero::GetMovePoints() const
+{
+    return m_movePoints;
+}
+
+int BaseHero::GetActionPoints() const
+{
+    return m_actionPoints;
+}
+
+std::span<const ActiveEffect> BaseHero::GetEffects() const
+{
+    return m_effects;
+}
+
+void BaseHero::SpendActionPoint()
+{
+    if (m_actionPoints <= 0)
+        throw HeroCannotAct{ "нет очков действия" };
+    --m_actionPoints;
 }
 
 }  // namespace tbs

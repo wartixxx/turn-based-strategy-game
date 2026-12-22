@@ -1,0 +1,12 @@
+# Уровень 2
+size 7
+difficulty 2
+
+spawn player tower 0 0
+spawn player warrior 1 1
+spawn player archer 1 2
+spawn player mage 2 1
+spawn enemy warrior 5 5
+spawn enemy archer 5 4
+spawn enemy mage 4 5
+spawn enemy tower 6 6

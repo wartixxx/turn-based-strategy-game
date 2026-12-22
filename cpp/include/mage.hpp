@@ -5,6 +5,7 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace tbs
 {
@@ -31,7 +32,9 @@ public:
     [[nodiscard]] const IAbility* GetAbility() const;
     [[nodiscard]] std::string GetAbilityName() const;
 
+    void BeginTurn() override;
     void SelectAbility(std::unique_ptr<IAbility> ability);
+    static std::vector<std::unique_ptr<IAbility>> GetAvailableAbilities();
     void CastActiveAbility(BaseUnit& target);
     void RestoreMana();
 

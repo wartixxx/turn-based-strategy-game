@@ -36,6 +36,7 @@ protected:
     BaseUnit& operator=(BaseUnit&& other) noexcept;
     
     [[nodiscard]] bool MoveInField(int x, int y);
+    [[nodiscard]] bool IsCellFree(int x, int y) const;
     void RestoreHealth(int amount);
 public:
     virtual ~BaseUnit() noexcept;
@@ -45,7 +46,7 @@ public:
 
     [[nodiscard]] bool IsInRange(int x, int y) const;
     [[nodiscard]] bool CanReach(const BaseUnit& target) const;
-    void Attack(BaseUnit& target);
+    virtual void Attack(BaseUnit& target);
     [[nodiscard]] bool IsEnemy(const BaseUnit& other) const;
 
     [[nodiscard]] int GetId() const;
@@ -63,6 +64,7 @@ public:
     [[nodiscard]] virtual std::string Describe() const = 0;
 
     [[nodiscard]] static int GetCreatedCount();
+    static void ResetIdCounter();
 };
 
 std::ostream& operator<<(std::ostream& out, const BaseUnit& unit);

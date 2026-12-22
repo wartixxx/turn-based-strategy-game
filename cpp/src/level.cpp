@@ -1,9 +1,16 @@
 #include "level.hpp"
 
+#include "battle.hpp"
+#include "field.hpp"
+#include "gameError.hpp"
+#include "position.hpp"
+#include "side.hpp"
 #include "squad.hpp"
+#include "turnQueue.hpp"
 
 #include <algorithm>
 #include <stdexcept>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -44,6 +51,43 @@ int Level::GetDifficulty() const
 const std::vector<UnitSpawn>& Level::GetSpawns() const
 {
     return m_spawns;
+}
+
+void Level::Setup(Battle& battle) const
+{
+    battle.Initialize(m_fieldSize);
+
+    for (const UnitSpawn& spawn : m_spawns)
+    {
+        const Position pos{ spawn.m_x, spawn.m_y };
+        if (!battle.GetField().IsFree(pos))
+        {
+            throw GameError{ "клетка (" + std::to_string(spawn.m_x) + ", "
+                + std::to_string(spawn.m_y) + ") уже занята" };
+        }
+
+        Squad& squad = spawn.m_side == Side::ePlayer
+            ? battle.GetPlayers()
+            : battle.GetEnemies();
+
+        switch (spawn.m_kind)
+        {
+        case UnitKind::eWarrior:
+            squad.CreateWarrior(spawn.m_x, spawn.m_y);
+            break;
+        case UnitKind::eArcher:
+            squad.CreateArcher(spawn.m_x, spawn.m_y);
+            break;
+        case UnitKind::eMage:
+            squad.CreateMage(spawn.m_x, spawn.m_y);
+            break;
+        case UnitKind::eTower:
+            squad.CreateTower(spawn.m_x, spawn.m_y);
+            break;
+        }
+    }
+
+    battle.GetQueue().Build(battle.GetPlayers(), battle.GetEnemies(), battle.GetSeed());
 }
 
 bool Level::IsVictoryMet(const Squad& enemies) const

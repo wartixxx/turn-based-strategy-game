@@ -8,14 +8,15 @@
 #include "mage.hpp"
 #include "position.hpp"
 
-#include <iostream>
-#include <stdexcept>
 #include <algorithm>
+#include <iostream>
+#include <iterator>
 #include <memory>
 #include <numeric>
-#include <iterator>
+#include <ranges>
+#include <stdexcept>
 
-namespace tbs 
+namespace tbs
 {
 
 Squad::Squad(Side side, std::weak_ptr<Field> field)
@@ -58,12 +59,18 @@ BaseUnit& Squad::CreateTower(int x, int y)
 
 bool Squad::HasAliveUnits() const
 {
-    return std::ranges::any_of(m_units, [](const std::unique_ptr<BaseUnit>& unit) { return unit->IsAlive(); });
+    return std::ranges::any_of(m_units, [](const std::unique_ptr<BaseUnit>& unit)
+    {
+        return unit->IsAlive();
+    });
 }
 
 bool Squad::Contains(const BaseUnit* unit) const
 {
-    return std::ranges::any_of(m_units, [unit](const std::unique_ptr<BaseUnit>& owned) { return owned.get() == unit; });
+    return std::ranges::any_of(m_units, [unit](const std::unique_ptr<BaseUnit>& owned)
+    {
+        return owned.get() == unit;
+    });
 }
 
 const BaseUnit* Squad::Find(int id) const
@@ -79,37 +86,63 @@ const BaseUnit* Squad::Find(const Position& pos) const
 {
     const auto found = std::ranges::find_if(m_units, [&pos](const std::unique_ptr<BaseUnit>& unit)
     {
-        return unit->GetPosition() == pos;
+        return unit->IsAlive() && unit->GetPosition() == pos;
+    });
+    return found == m_units.end() ? nullptr : found->get();
+}
+
+BaseUnit* Squad::Find(int id)
+{
+    const auto found = std::ranges::find_if(m_units, [id](const std::unique_ptr<BaseUnit>& unit)
+    {
+        return unit->GetId() == id;
+    });
+    return found == m_units.end() ? nullptr : found->get();
+}
+
+BaseUnit* Squad::Find(const Position& pos)
+{
+    const auto found = std::ranges::find_if(m_units, [&pos](const std::unique_ptr<BaseUnit>& unit)
+    {
+        return unit->IsAlive() && unit->GetPosition() == pos;
     });
     return found == m_units.end() ? nullptr : found->get();
 }
 
 std::span<const std::unique_ptr<BaseUnit>> Squad::GetUnits() const
-{   
+{
     return m_units;
 }
 
 const BaseUnit* Squad::FindWeakest() const
 {
-    const auto found = std::ranges::min_element(m_units, {},
+    auto alive = m_units | std::views::filter([](const std::unique_ptr<BaseUnit>& unit)
+    {
+        return unit->IsAlive();
+    });
+    const auto end = alive.end();
+    const auto found = std::ranges::min_element(alive, {},
         [](const std::unique_ptr<BaseUnit>& unit)
         {
             return unit->GetHealth();
         });
-    return found == m_units.end() ? nullptr : found->get();
+    return found == end ? nullptr : (*found).get();
 }
 
 const BaseUnit* Squad::FindStrongest() const
 {
-    const auto found = std::ranges::max_element(m_units, {},
+    auto alive = m_units | std::views::filter([](const std::unique_ptr<BaseUnit>& unit)
+    {
+        return unit->IsAlive();
+    });
+    const auto end = alive.end();
+    const auto found = std::ranges::max_element(alive, {},
         [](const std::unique_ptr<BaseUnit>& unit)
         {
             return unit->GetHealth();
         });
-    return found == m_units.end() ? nullptr : found->get();
+    return found == end ? nullptr : (*found).get();
 }
-
-
 
 std::vector<int> Squad::GetHealths() const
 {
