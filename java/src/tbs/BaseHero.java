@@ -42,6 +42,17 @@ public abstract class BaseHero extends BaseUnit implements EffectTarget
     }
 
     @Override
+    public void takeDamage(int damage)
+    {
+        super.takeDamage(damage);
+        if (isAlive())
+            return;
+
+        System.out.println("  герой #" + getId() + " погиб");
+        clearEffects();
+    }
+
+    @Override
     public void takeSpellDamage(int damage)
     {
         takeDamage(damage);
