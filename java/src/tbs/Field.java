@@ -28,6 +28,22 @@ public class Field
         return Math.sqrt(dx * dx + dy * dy);
     }
 
+    public boolean isFree(Position pos, Squad players, Squad enemies)
+    {
+        if (pos == null || !isInside(pos.getX(), pos.getY()))
+            return false;
+
+        return !occupied(pos, players) && !occupied(pos, enemies);
+    }
+
+    private boolean occupied(Position pos, Squad squad)
+    {
+        if (squad == null)
+            return false;
+        BaseUnit unit = squad.find(pos);
+        return unit != null && unit.isAlive();
+    }
+
     @Override
     public String toString()
     {
