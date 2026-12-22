@@ -5,6 +5,8 @@
 namespace tbs
 {
 
+class Squad;
+
 class Tower final : public BaseUnit
 {
 public:
@@ -16,6 +18,8 @@ public:
     Tower& operator=(Tower&& other) noexcept;
 
     ~Tower() noexcept override;
+
+    [[nodiscard]] BaseUnit* ChooseTarget(const Squad& enemies) const;
 
     [[nodiscard]] std::unique_ptr<BaseUnit> Clone() const override;
     [[nodiscard]] std::string Describe() const override;
