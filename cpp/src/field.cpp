@@ -1,8 +1,11 @@
 #include "field.hpp"
 
+#include "baseUnit.hpp"
+#include "squad.hpp"
+
 #include <cmath>
-#include <stdexcept>
 #include <iostream>
+#include <stdexcept>
 
 namespace tbs
 {
@@ -16,7 +19,7 @@ Field::Field(int size)
 
 Field::~Field() noexcept
 {
-    std::cout << "Field уничтожается\n"; 
+    std::cout << "Field уничтожается\n";
 }
 
 int Field::GetSize() const
@@ -31,9 +34,23 @@ bool Field::IsInside(int x, int y) const
 
 double Field::Distance(int x1, int y1, int x2, int y2) const
 {
-    int x = x2 - x1;
-    int y = y2 - y1;
-    return std::sqrt(x*x + y*y);
+    const int x = x2 - x1;
+    const int y = y2 - y1;
+    return std::sqrt(x * x + y * y);
+}
+
+bool Field::IsFree(const Position& pos, const Squad& players, const Squad& enemies) const
+{
+    if (!IsInside(pos.GetX(), pos.GetY()))
+        return false;
+
+    const auto occupied = [&pos](const Squad& squad)
+    {
+        const BaseUnit* unit = squad.Find(pos);
+        return unit != nullptr && unit->IsAlive();
+    };
+
+    return !occupied(players) && !occupied(enemies);
 }
 
 }  // namespace tbs
