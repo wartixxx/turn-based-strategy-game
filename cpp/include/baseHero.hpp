@@ -47,7 +47,6 @@ public:
     void EndTurn();
 
     [[nodiscard]] std::unique_ptr<BaseUnit> Clone() const override = 0;
-    [[nodiscard]] std::string Describe() const override;
 };
 
 }  // namespace tbs

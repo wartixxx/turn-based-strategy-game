@@ -35,8 +35,6 @@ protected:
     BaseUnit& operator=(const BaseUnit& other);
     BaseUnit& operator=(BaseUnit&& other) noexcept;
     
-    [[nodiscard]] std::string CommonInfo() const;
-    
     [[nodiscard]] bool MoveInField(int x, int y);
     void RestoreHealth(int amount);
 public:

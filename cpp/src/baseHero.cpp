@@ -113,11 +113,4 @@ void BaseHero::EndTurn()
     });
 }
 
-std::string BaseHero::Describe() const
-{
-    return BaseUnit::CommonInfo()
-        + ", урон " + std::to_string(GetAttackDamage())
-        + ", дальность " + std::to_string(GetAttackRange());
-}
-
 }  // namespace tbs

@@ -129,12 +129,6 @@ BaseUnit::~BaseUnit() noexcept
     std::cout << "BaseUnit уничтожен, id=" << m_id << "\n";
 }
 
-std::string BaseUnit::CommonInfo() const
-{
-    const std::string side{ ToString(m_side) };
-    return "Юнит #" + std::to_string(m_id) + " [" + side + "] HP " + std::to_string(m_health) + "/" + std::to_string(m_maxHealth);
-}
-
 bool BaseUnit::MoveInField(int x, int y)
 {
     const auto field = m_field.lock();

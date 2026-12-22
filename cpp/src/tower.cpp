@@ -51,8 +51,8 @@ std::unique_ptr<BaseUnit> Tower::Clone() const
 
 std::string Tower::Describe() const
 {
-    const std::string side{ ToString(GetSide()) }; 
-    return "Башня #" + std::to_string(GetId()) + " [" + side + "]"   + ": HP " + std::to_string(GetHealth()) + "/" + std::to_string(GetMaxHealth()) + ", урон " + std::to_string(GetAttackDamage()) + ", неподвижна";
+    const std::string side{ ToString(GetSide()) };
+    return "#" + std::to_string(GetId()) + " Башня (" + side + ")";
 }
 
 }  //namespace tbs

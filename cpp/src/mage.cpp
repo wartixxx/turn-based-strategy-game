@@ -157,9 +157,8 @@ void Mage::RestoreMana()
 
 std::string Mage::Describe() const
 {
-    return BaseHero::Describe()
-         + ", мана " + std::to_string(m_mana) + "/" + std::to_string(m_maxMana)
-         + ", способность: " + GetAbilityName();
+    const std::string side{ ToString(GetSide()) };
+    return "#" + std::to_string(GetId()) + " Маг (" + side + ")";
 }
 
 std::unique_ptr<BaseUnit> Mage::Clone() const
