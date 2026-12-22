@@ -17,7 +17,12 @@ add_executable(game
     src/squad.cpp
     src/healAbility.cpp
     src/freezeAbility.cpp
+    src/snakeBiteAbility.cpp
+    src/explosionAbility.cpp
+    src/electricChargeAbility.cpp
+    src/turnQueue.cpp
     src/position.cpp
+    
 )
 
 target_include_directories(game PRIVATE include)
