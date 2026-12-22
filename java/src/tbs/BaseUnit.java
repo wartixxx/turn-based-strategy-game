@@ -40,6 +40,7 @@ public abstract class BaseUnit implements Comparable<BaseUnit>
         this.posY = posY;
         this.field = field;
         this.side = side;
+        field.occupy(new Position(posX, posY));
         ++createCount;
         System.out.println("BaseUnit создан, id=" + id);
     }
@@ -69,11 +70,23 @@ public abstract class BaseUnit implements Comparable<BaseUnit>
 
     protected boolean moveInField(int x, int y)
     {
-        if (field == null || !field.isInside(x, y))
+        if (field == null)
             return false;
+
+        Position destination = new Position(x, y);
+        if (!field.isFree(destination))
+            return false;
+
+        field.occupy(destination);
+        field.vacate(getPosition());
         posX = x;
         posY = y;
         return true;
+    }
+
+    protected boolean isCellFree(int x, int y)
+    {
+        return field != null && field.isFree(new Position(x, y));
     }
 
     protected void restoreHealth(int amount)
@@ -92,7 +105,12 @@ public abstract class BaseUnit implements Comparable<BaseUnit>
     {
         if (damage < 0)
             throw new IllegalArgumentException("damage must be non-negative");
+        if (!isAlive())
+            return;
+
         health = Math.max(health - damage, 0);
+        if (!isAlive())
+            field.vacate(getPosition());
     }
 
     public boolean isInRange(int x, int y)
@@ -147,6 +165,11 @@ public abstract class BaseUnit implements Comparable<BaseUnit>
     public static int getCreatedCount()
     {
         return createCount;
+    }
+
+    public static void resetIdCounter()
+    {
+        nextId = 0;
     }
 
     public static String getKind()

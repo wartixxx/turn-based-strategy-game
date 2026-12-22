@@ -43,6 +43,33 @@ public class Level
         return spawns;
     }
 
+    public void setup(Battle battle)
+    {
+        battle.initialize(fieldSize);
+
+        for (UnitSpawn spawn : spawns)
+        {
+            Position pos = new Position(spawn.x(), spawn.y());
+            if (!battle.getField().isFree(pos))
+                throw new GameException("клетка (" + spawn.x() + ", "
+                        + spawn.y() + ") уже занята");
+
+            Squad squad = spawn.side() == Side.PLAYER
+                    ? battle.getPlayers()
+                    : battle.getEnemies();
+
+            switch (spawn.kind())
+            {
+                case WARRIOR -> squad.createWarrior(spawn.x(), spawn.y());
+                case ARCHER -> squad.createArcher(spawn.x(), spawn.y());
+                case MAGE -> squad.createMage(spawn.x(), spawn.y());
+                case TOWER -> squad.createTower(spawn.x(), spawn.y());
+            }
+        }
+
+        battle.getQueue().build(battle.getPlayers(), battle.getEnemies(), battle.getSeed());
+    }
+
     public boolean isVictoryMet(Squad enemies)
     {
         return !enemies.hasAliveUnits();

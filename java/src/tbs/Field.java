@@ -1,8 +1,12 @@
 package tbs;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Field
 {
     private final int size;
+    private final List<Position> occupied = new ArrayList<>();
 
     public Field(int size)
     {
@@ -28,20 +32,23 @@ public class Field
         return Math.sqrt(dx * dx + dy * dy);
     }
 
-    public boolean isFree(Position pos, Squad players, Squad enemies)
+    public boolean isFree(Position pos)
     {
-        if (pos == null || !isInside(pos.getX(), pos.getY()))
-            return false;
-
-        return !occupied(pos, players) && !occupied(pos, enemies);
+        return pos != null
+                && isInside(pos.getX(), pos.getY())
+                && !occupied.contains(pos);
     }
 
-    private boolean occupied(Position pos, Squad squad)
+    public void occupy(Position pos)
     {
-        if (squad == null)
-            return false;
-        BaseUnit unit = squad.find(pos);
-        return unit != null && unit.isAlive();
+        if (!isFree(pos))
+            throw new IllegalArgumentException("cell must be inside the field and free");
+        occupied.add(pos);
+    }
+
+    public void vacate(Position pos)
+    {
+        occupied.remove(pos);
     }
 
     @Override
@@ -49,5 +56,4 @@ public class Field
     {
         return "Field(" + size + "x" + size + ")";
     }
-    
 }
