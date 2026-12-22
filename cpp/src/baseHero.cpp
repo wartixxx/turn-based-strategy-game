@@ -5,7 +5,6 @@
 #include <memory>
 #include <utility>
 #include <algorithm>
-#include <string>
 
 namespace tbs
 {
@@ -38,6 +37,16 @@ void BaseHero::Heal(int amount)
     if (!IsAlive())
         return;
     RestoreHealth(amount);
+}
+
+void BaseHero::TakeDamage(int damage)
+{
+    BaseUnit::TakeDamage(damage);
+    if (IsAlive())
+        return;
+
+    std::cout << "  герой #" << GetId() << " погиб\n";
+    ClearEffects();
 }
 
 void BaseHero::TakeSpellDamage(int damage)

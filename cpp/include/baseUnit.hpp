@@ -41,7 +41,7 @@ public:
     virtual ~BaseUnit() noexcept;
 
     [[nodiscard]] bool IsAlive() const;
-    void TakeDamage(int damage);
+    virtual void TakeDamage(int damage);
 
     [[nodiscard]] bool IsInRange(int x, int y) const;
     [[nodiscard]] bool CanReach(const BaseUnit& target) const;

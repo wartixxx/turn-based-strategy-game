@@ -5,7 +5,6 @@
 #include "iEffectTarget.hpp"
 
 #include <memory>
-#include <string>
 #include <vector>
 
 namespace tbs
@@ -36,6 +35,7 @@ public:
 
     [[nodiscard]] bool MoveTo(int x, int y);
     void Heal(int amount);
+    void TakeDamage(int damage) override;
 
     void TakeSpellDamage(int damage) override;
     void HealFromSpell(int amount) override;
