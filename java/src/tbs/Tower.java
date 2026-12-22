@@ -28,8 +28,6 @@ public final class Tower extends BaseUnit
     @Override
     public String describe()
     {
-        return "Башня #" + getId() + " [" + sideName() + "] HP "
-             + getHealth() + "/" + getMaxHealth()
-             + ", урон " + getAttackDamage() + ", неподвижна";
+        return "#" + getId() + " Башня (" + sideName() + ")";
     }
 }

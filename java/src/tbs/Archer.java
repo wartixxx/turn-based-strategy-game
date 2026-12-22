@@ -28,6 +28,6 @@ public final class Archer extends BaseHero
     @Override
     public String describe()
     {
-        return super.describe() + ", дальний бой";
+        return "#" + getId() + " Лучник (" + sideName() + ")";
     }
 }

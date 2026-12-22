@@ -62,11 +62,6 @@ public abstract class BaseUnit implements Comparable<BaseUnit>
         System.out.println("BaseUnit копирован, id=" + id + " из id=" + other.id);
     }
 
-    protected String commonInfo()
-    {
-        return "Юнит #" + id + " [" + sideName() + "] HP " + health + "/" + maxHealth;
-    }
-
     protected String sideName()
     {
         return side.getDisplayName();

@@ -107,7 +107,6 @@ public final class Mage extends BaseHero
     @Override
     public String describe()
     {
-        return super.describe() + ", мана " + mana + "/" + MAX_MANA
-             + ", способность: " + getAbilityName();
+        return "#" + getId() + " Маг (" + sideName() + ")";
     }
 }

@@ -117,12 +117,5 @@ public abstract class BaseHero extends BaseUnit implements EffectTarget
     }
 
     @Override
-    public String describe()
-    {
-        return commonInfo() + ", урон " + getAttackDamage()
-             + ", дальность " + getAttackRange();
-    }
-
-    @Override
     public abstract BaseUnit copy();
 }
