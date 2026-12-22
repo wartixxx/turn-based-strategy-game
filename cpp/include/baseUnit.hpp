@@ -44,6 +44,8 @@ public:
     void TakeDamage(int damage);
 
     [[nodiscard]] bool IsInRange(int x, int y) const;
+    [[nodiscard]] bool CanReach(const BaseUnit& target) const;
+    void Attack(BaseUnit& target);
     [[nodiscard]] bool IsEnemy(const BaseUnit& other) const;
 
     [[nodiscard]] int GetId() const;

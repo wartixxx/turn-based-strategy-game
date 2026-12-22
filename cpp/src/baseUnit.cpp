@@ -1,5 +1,6 @@
 #include "baseUnit.hpp"
 #include "field.hpp"
+#include "gameError.hpp"
 #include "position.hpp"
 #include <iostream>
 #include <stdexcept>
@@ -167,6 +168,36 @@ bool BaseUnit::IsInRange(int x, int y) const
     if (!field)
         return false;
     return field->Distance(m_posX, m_posY, x, y) <= m_attackRange;
+}
+
+bool BaseUnit::CanReach(const BaseUnit& target) const
+{
+    if (!IsAlive() || !target.IsAlive())
+        return false;
+    return IsInRange(target.GetPosX(), target.GetPosY());
+}
+
+void BaseUnit::Attack(BaseUnit& target)
+{
+    if (!IsAlive())
+        throw GameError{ "юнит #" + std::to_string(GetId()) + " мёртв и не может атаковать" };
+    if (!target.IsAlive())
+        throw InvalidTarget{ "цель уже мертва" };
+    if (!IsEnemy(target))
+        throw InvalidTarget{ "юнит #" + std::to_string(target.GetId()) + " не враг" };
+
+    if (!CanReach(target))
+    {
+        const auto field = m_field.lock();
+        const double distance = field
+            ? field->Distance(m_posX, m_posY, target.GetPosX(), target.GetPosY())
+            : 0.0;
+        throw TargetOutOfRange{ distance, m_attackRange };
+    }
+
+    std::cout << Describe() << " атакует " << target.Describe()
+              << ": урон " << m_attackDamage << '\n';
+    target.TakeDamage(m_attackDamage);
 }
 
 bool BaseUnit::IsEnemy(const BaseUnit &other) const
