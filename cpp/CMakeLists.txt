@@ -22,7 +22,8 @@ add_executable(game
     src/electricChargeAbility.cpp
     src/turnQueue.cpp
     src/position.cpp
-    
+    src/level.cpp
+    src/levelLoader.cpp
 )
 
 target_include_directories(game PRIVATE include)

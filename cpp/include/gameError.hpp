@@ -56,4 +56,12 @@ public:
         {}
 };
 
+class InvalidLevelFile : public GameError
+{
+public:
+    explicit InvalidLevelFile(const std::string& reason)
+        : GameError{ "некорректный файл уровня: " + reason }
+        {}
+};
+
 }  //namespace tbs
