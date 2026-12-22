@@ -100,6 +100,35 @@ public abstract class BaseUnit implements Comparable<BaseUnit>
         return field != null && field.distance(posX, posY, x, y) <= attackRange;
     }
 
+    public boolean canReach(BaseUnit target)
+    {
+        if (target == null || !isAlive() || !target.isAlive())
+            return false;
+        return isInRange(target.getPosX(), target.getPosY());
+    }
+
+    public void attack(BaseUnit target)
+    {
+        if (!isAlive())
+            throw new GameException("юнит #" + getId() + " мёртв и не может атаковать");
+        if (target == null || !target.isAlive())
+            throw new InvalidTargetException("цель уже мертва");
+        if (!isEnemy(target))
+            throw new InvalidTargetException("юнит #" + target.getId() + " не враг");
+
+        if (!canReach(target))
+        {
+            double distance = field != null
+                    ? field.distance(posX, posY, target.getPosX(), target.getPosY())
+                    : 0.0;
+            throw new TargetOutOfRangeException(distance, attackRange);
+        }
+
+        System.out.println(describe() + " атакует " + target.describe()
+                + ": урон " + attackDamage);
+        target.takeDamage(attackDamage);
+    }
+
     public boolean isEnemy(BaseUnit other)
     {
         return other != null && side != other.side;
