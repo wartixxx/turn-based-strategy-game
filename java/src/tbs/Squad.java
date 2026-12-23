@@ -70,23 +70,25 @@ public class Squad
     public BaseUnit find(Position pos)
     {
         return units.stream()
-                .filter(unit -> unit.getPosition().equals(pos))
+                .filter(unit -> unit.isAlive() && unit.getPosition().equals(pos))
                 .findFirst()
                 .orElse(null);
     }
 
     public BaseUnit findWeakest()
     {
-        if (units.isEmpty())
-            return null;
-        return Collections.min(units, Comparator.comparingInt(BaseUnit::getHealth));
+        return units.stream()
+                .filter(BaseUnit::isAlive)
+                .min(Comparator.comparingInt(BaseUnit::getHealth))
+                .orElse(null);
     }
 
     public BaseUnit findStrongest()
     {
-        if (units.isEmpty())
-            return null;
-        return Collections.max(units, Comparator.comparingInt(BaseUnit::getHealth));
+        return units.stream()
+                .filter(BaseUnit::isAlive)
+                .max(Comparator.comparingInt(BaseUnit::getHealth))
+                .orElse(null);
     }
 
     public List<Integer> getHealths()

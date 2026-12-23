@@ -40,6 +40,7 @@ public abstract class BaseUnit implements Comparable<BaseUnit>
         this.posY = posY;
         this.field = field;
         this.side = side;
+        field.occupy(new Position(posX, posY));
         ++createCount;
         System.out.println("BaseUnit создан, id=" + id);
     }
@@ -62,11 +63,6 @@ public abstract class BaseUnit implements Comparable<BaseUnit>
         System.out.println("BaseUnit копирован, id=" + id + " из id=" + other.id);
     }
 
-    protected String commonInfo()
-    {
-        return "Юнит #" + id + " [" + sideName() + "] HP " + health + "/" + maxHealth;
-    }
-
     protected String sideName()
     {
         return side.getDisplayName();
@@ -74,11 +70,23 @@ public abstract class BaseUnit implements Comparable<BaseUnit>
 
     protected boolean moveInField(int x, int y)
     {
-        if (field == null || !field.isInside(x, y))
+        if (field == null)
             return false;
+
+        Position destination = new Position(x, y);
+        if (!field.isFree(destination))
+            return false;
+
+        field.occupy(destination);
+        field.vacate(getPosition());
         posX = x;
         posY = y;
         return true;
+    }
+
+    protected boolean isCellFree(int x, int y)
+    {
+        return field != null && field.isFree(new Position(x, y));
     }
 
     protected void restoreHealth(int amount)
@@ -97,12 +105,46 @@ public abstract class BaseUnit implements Comparable<BaseUnit>
     {
         if (damage < 0)
             throw new IllegalArgumentException("damage must be non-negative");
+        if (!isAlive())
+            return;
+
         health = Math.max(health - damage, 0);
+        if (!isAlive())
+            field.vacate(getPosition());
     }
 
     public boolean isInRange(int x, int y)
     {
         return field != null && field.distance(posX, posY, x, y) <= attackRange;
+    }
+
+    public boolean canReach(BaseUnit target)
+    {
+        if (target == null || !isAlive() || !target.isAlive())
+            return false;
+        return isInRange(target.getPosX(), target.getPosY());
+    }
+
+    public void attack(BaseUnit target)
+    {
+        if (!isAlive())
+            throw new GameException("юнит #" + getId() + " мёртв и не может атаковать");
+        if (target == null || !target.isAlive())
+            throw new InvalidTargetException("цель уже мертва");
+        if (!isEnemy(target))
+            throw new InvalidTargetException("юнит #" + target.getId() + " не враг");
+
+        if (!canReach(target))
+        {
+            double distance = field != null
+                    ? field.distance(posX, posY, target.getPosX(), target.getPosY())
+                    : 0.0;
+            throw new TargetOutOfRangeException(distance, attackRange);
+        }
+
+        System.out.println(describe() + " атакует " + target.describe()
+                + ": урон " + attackDamage);
+        target.takeDamage(attackDamage);
     }
 
     public boolean isEnemy(BaseUnit other)
@@ -123,6 +165,11 @@ public abstract class BaseUnit implements Comparable<BaseUnit>
     public static int getCreatedCount()
     {
         return createCount;
+    }
+
+    public static void resetIdCounter()
+    {
+        nextId = 0;
     }
 
     public static String getKind()

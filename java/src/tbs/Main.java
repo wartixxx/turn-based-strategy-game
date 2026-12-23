@@ -1,221 +1,476 @@
 package tbs;
 
+import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.LinkedList;
 import java.util.List;
-import java.util.TreeMap;
-import java.util.function.Function;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 public class Main
 {
-    sealed interface BattleEvent permits AttackEvent, MoveEvent, CastEvent {}
+    private static final int MAX_LOG_LINES = 8;
+    private static final int LEVEL_COUNT = 2;
+    private static final int SEED = 42;
 
-    record AttackEvent(int attackerId, int targetId, int damage) implements BattleEvent {}
-
-    record MoveEvent(int unitId, Position to) implements BattleEvent {}
-
-    record CastEvent(int casterId, String ability, int targetId) implements BattleEvent {}
-
-    static final class DamageCalculator
+    private static String captureOutput(Runnable action)
     {
-        private Function<BaseUnit, Integer> rule;
-
-        DamageCalculator(Function<BaseUnit, Integer> rule)
+        PrintStream old = System.out;
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        PrintStream capture = new PrintStream(buffer, true, StandardCharsets.UTF_8);
+        System.setOut(capture);
+        try
         {
-            this.rule = rule;
+            action.run();
+            capture.flush();
+        }
+        finally
+        {
+            System.setOut(old);
+            capture.close();
+        }
+        return buffer.toString(StandardCharsets.UTF_8);
+    }
+
+    private static void appendLog(List<LogLine> log, String text, boolean autoTurn)
+    {
+        boolean lastEnemy = false;
+
+        for (String line : text.split("\\R"))
+        {
+            if (line.isEmpty())
+                continue;
+
+            boolean enemy = false;
+            if (autoTurn)
+            {
+                if (line.contains("(враг)"))
+                    enemy = true;
+                else if (line.contains("(игрок)"))
+                    enemy = false;
+                else if (line.startsWith("Победа") || line.startsWith("Поражение"))
+                    enemy = false;
+                else if (line.length() >= 2 && line.charAt(0) == ' ' && line.charAt(1) == ' ')
+                    enemy = lastEnemy;
+            }
+            lastEnemy = enemy;
+
+            log.add(new LogLine(line, enemy));
         }
 
-        int calculate(BaseUnit attacker)
-        {
-            return rule.apply(attacker);
-        }
+        while (log.size() > MAX_LOG_LINES)
+            log.remove(0);
+    }
 
-        void setRule(Function<BaseUnit, Integer> rule)
+    private static void appendLog(List<LogLine> log, String text)
+    {
+        appendLog(log, text, false);
+    }
+
+    private static BaseUnit findUnitAny(Battle battle, int id)
+    {
+        BaseUnit unit = battle.getPlayers().find(id);
+        if (unit != null)
+            return unit;
+        return battle.getEnemies().find(id);
+    }
+
+    private static Integer parseInt(String value)
+    {
+        try
         {
-            this.rule = rule;
+            return Integer.valueOf(value);
+        }
+        catch (NumberFormatException error)
+        {
+            return null;
         }
     }
 
-    private static <T> void printAll(Iterable<T> items)
+    private static Integer parseFirstInt(String line)
     {
-        items.forEach(item -> System.out.print(item + "; "));
-        System.out.println();
+        String trimmed = line.trim();
+        if (trimmed.isEmpty())
+            return null;
+        return parseInt(trimmed.split("\\s+")[0]);
+    }
+
+    private static String readLine(BufferedReader input)
+    {
+        try
+        {
+            return input.readLine();
+        }
+        catch (IOException error)
+        {
+            return null;
+        }
+    }
+
+    private static int showLevelMenu(BufferedReader input)
+    {
+        System.out.print("\033[2J\033[H");
+        System.out.println("=== Выбор уровня ===");
+        for (int level = 1; level <= LEVEL_COUNT; ++level)
+            System.out.println(level + ". Уровень " + level);
+        System.out.println("0. Выход");
+
+        while (true)
+        {
+            System.out.print("> ");
+            System.out.flush();
+            String line = readLine(input);
+            if (line == null)
+                return 0;
+
+            Integer choice = parseFirstInt(line);
+            if (choice != null && choice >= 0 && choice <= LEVEL_COUNT)
+                return choice;
+
+            System.out.println("Введите 0, 1 или 2.");
+        }
+    }
+
+    private static int showAfterBattleMenu(BufferedReader input)
+    {
+        System.out.println("\n1. Сыграть ещё раз");
+        System.out.println("2. Выбрать уровень");
+        System.out.println("0. Выход");
+
+        while (true)
+        {
+            System.out.print("> ");
+            System.out.flush();
+            String line = readLine(input);
+            if (line == null)
+                return 0;
+
+            Integer choice = parseFirstInt(line);
+            if (choice != null && choice >= 0 && choice <= 2)
+                return choice;
+
+            System.out.println("Введите 0, 1 или 2.");
+        }
+    }
+
+    private static String levelPath(int number)
+    {
+        String direct = "levels/level" + number + ".txt";
+        if (Files.exists(Path.of(direct)))
+            return direct;
+
+        String fromRoot = "java/levels/level" + number + ".txt";
+        if (Files.exists(Path.of(fromRoot)))
+            return fromRoot;
+
+        return direct;
+    }
+
+    private static void checkVictory(Battle battle, List<LogLine> log)
+    {
+        String output = captureOutput(() -> battle.checkVictory());
+        appendLog(log, output);
     }
 
     public static void main(String[] args)
     {
-        Field field = new Field(10);
-        Squad players = new Squad(Side.PLAYER, field);
-        Squad enemies = new Squad(Side.ENEMY, field);
+        BufferedReader input = new BufferedReader(
+                new InputStreamReader(System.in, StandardCharsets.UTF_8));
+        int exitCode = 0;
 
-        Warrior warrior = players.createWarrior(1, 1);
-        Archer archer = players.createArcher(2, 1);
-        Mage mage = players.createMage(1, 3);
-        Tower tower = enemies.createTower(9, 9);
-
-        warrior.takeDamage(60);
-        archer.takeDamage(30);
-
-        System.out.println("\n1. Отряд игрока");
-        players.getUnits().forEach(unit -> System.out.println("  " + unit));
-
-        Side[] sides = Side.values();
-        System.out.println("  стороны: " + Arrays.stream(sides)
-                .map(Side::getDisplayName)
-                .collect(Collectors.joining(", ")));
-
-        System.out.println("\n2. Очередь ходов");
-        LinkedList<Integer> turnQueue = new LinkedList<>(
-                List.of(warrior.getId(), archer.getId(), mage.getId(), tower.getId()));
-        System.out.print("  очередь: ");
-        printAll(turnQueue);
-
-        List<Integer> turnSnapshot = new ArrayList<>(turnQueue);
-        System.out.print("  снимок очереди: ");
-        printAll(turnSnapshot);
-
-        int mageTurn = turnQueue.indexOf(mage.getId());
-        turnQueue.add(mageTurn, 999);
-        System.out.print("  подкрепление #999 перед магом: ");
-        printAll(turnQueue);
-
-        turnQueue.remove(Integer.valueOf(tower.getId()));
-        System.out.print("  после выбывания башни: ");
-        printAll(turnQueue);
-
-        List<BaseUnit> units = players.getUnits();
-        System.out.println("  суммарное здоровье отряда: " + Squad.totalHealth(units));
-        System.out.println("  здоровье первых двух юнитов: "
-                + Squad.totalHealth(units.subList(0, 2)));
-
-        System.out.println("\n3. Бой");
-
-        DamageCalculator calculator = new DamageCalculator(attacker -> attacker.getAttackDamage());
-        int normalDamage = calculator.calculate(warrior);
-
-        calculator.setRule(attacker -> attacker.getAttackDamage() / 2);
-        int weakDamage = calculator.calculate(warrior);
-
-        calculator.setRule(attacker -> Math.max(1, attacker.getAttackDamage() - 10));
-        int armoredDamage = calculator.calculate(warrior);
-
-        System.out.println("  урон: обычный " + normalDamage
-                + ", при бессилии " + weakDamage
-                + ", с защитой 10 " + armoredDamage);
-
-        HealAbility healAbility = new HealAbility();
-        FreezeAbility freezeAbility = new FreezeAbility();
-
-        List<BattleEvent> events = new ArrayList<>(List.of(
-                new AttackEvent(warrior.getId(), tower.getId(), normalDamage),
-                new MoveEvent(archer.getId(), new Position(3, 1)),
-                new CastEvent(mage.getId(), healAbility.getName(), warrior.getId()),
-                new CastEvent(mage.getId(), freezeAbility.getName(), tower.getId()),
-                new AttackEvent(warrior.getId(), tower.getId(), normalDamage)));
-
-        TreeMap<String, Integer> abilityUses = new TreeMap<>();
-        events.forEach(event ->
+        try
         {
-            switch (event)
+            int selectedLevel = 0;
+            boolean chooseLevel = true;
+
+            while (true)
             {
-                case AttackEvent attack -> System.out.println("  атака: #" + attack.attackerId()
-                        + " → #" + attack.targetId() + ", урон " + attack.damage());
-                case MoveEvent move -> System.out.println("  перемещение: #" + move.unitId()
-                        + " → " + move.to());
-                case CastEvent cast ->
+                if (chooseLevel)
                 {
-                    System.out.println("  способность: " + cast.ability()
-                            + " (маг #" + cast.casterId() + " → #" + cast.targetId() + ")");
-                    abilityUses.merge(cast.ability(), 1, Integer::sum);
+                    selectedLevel = showLevelMenu(input);
+                    if (selectedLevel == 0)
+                        break;
+                    chooseLevel = false;
+                }
+
+                Level level = LevelLoader.load(levelPath(selectedLevel));
+                final Battle battle = new Battle(SEED);
+                captureOutput(() -> battle.start(level));
+
+                ConsoleView view = new ConsoleView(selectedLevel);
+                final List<LogLine> log = new ArrayList<>();
+                boolean running = true;
+
+                while (running && !battle.isFinished())
+                {
+                    while (!battle.isFinished() && battle.getCurrentUnit() == null)
+                    {
+                        String output = captureOutput(battle::nextTurn);
+                        appendLog(log, output, true);
+                    }
+
+                    if (battle.isFinished())
+                        break;
+
+                    boolean endTurn = false;
+
+                    while (running && !endTurn && !battle.isFinished())
+                    {
+                        view.draw(battle, log);
+
+                        BaseUnit current = battle.getCurrentUnit();
+                        if (current == null)
+                            break;
+
+                        System.out.print("> ");
+                        System.out.flush();
+
+                        String commandLine = readLine(input);
+                        if (commandLine == null)
+                        {
+                            running = false;
+                            break;
+                        }
+
+                        String trimmed = commandLine.trim();
+                        if (trimmed.isEmpty())
+                            continue;
+
+                        String[] parts = trimmed.split("\\s+");
+                        String action = parts[0];
+
+                        if (action.equals("quit") || action.equals("exit"))
+                        {
+                            running = false;
+                            break;
+                        }
+
+                        if (action.equals("end"))
+                        {
+                            String output = captureOutput(battle::nextTurn);
+                            appendLog(log, output, true);
+                            endTurn = true;
+                            continue;
+                        }
+
+                        if (!(current instanceof BaseHero hero))
+                        {
+                            appendLog(log, "Сейчас ходит не герой");
+                            continue;
+                        }
+
+                        if (action.equals("select"))
+                        {
+                            if (parts.length < 3 || !parts[1].equals("ability"))
+                            {
+                                appendLog(log, "Формат: select ability id");
+                                continue;
+                            }
+
+                            Integer id = parseInt(parts[2]);
+                            if (id == null)
+                            {
+                                appendLog(log, "Формат: select ability id");
+                                continue;
+                            }
+
+                            BaseUnit target = battle.getPlayers().find(id);
+                            if (!(target instanceof Mage selectedMage))
+                            {
+                                appendLog(log, "Маг игрока #" + id + " не найден");
+                                continue;
+                            }
+                            if (!selectedMage.isAlive())
+                            {
+                                appendLog(log, "Маг #" + id + " мёртв");
+                                continue;
+                            }
+
+                            List<Ability> abilities = Mage.getAvailableAbilities();
+                            System.out.println("\nСпособности для " + selectedMage.describe() + ":");
+                            for (int i = 0; i < abilities.size(); ++i)
+                            {
+                                Ability ability = abilities.get(i);
+                                System.out.println("  " + (i + 1) + ". " + ability.getName()
+                                        + " | мана " + ability.getManaCost()
+                                        + " | дальность " + ability.getRange()
+                                        + " | " + (ability.targetsAllies() ? "союзник" : "враг"));
+                            }
+                            System.out.print("Введите номер способности: ");
+                            System.out.flush();
+
+                            String choiceLine = readLine(input);
+                            if (choiceLine == null)
+                            {
+                                running = false;
+                                break;
+                            }
+
+                            Integer choice = parseFirstInt(choiceLine);
+                            if (choice == null || choice < 1 || choice > abilities.size())
+                            {
+                                appendLog(log, "Неверный номер способности");
+                                continue;
+                            }
+
+                            Ability ability = abilities.get(choice - 1);
+                            String output = captureOutput(() -> selectedMage.selectAbility(ability));
+                            appendLog(log, output);
+                            continue;
+                        }
+
+                        if (action.equals("move"))
+                        {
+                            if (parts.length < 3)
+                            {
+                                appendLog(log, "Формат: move x y");
+                                continue;
+                            }
+
+                            Integer x = parseInt(parts[1]);
+                            Integer y = parseInt(parts[2]);
+                            if (x == null || y == null)
+                            {
+                                appendLog(log, "Формат: move x y");
+                                continue;
+                            }
+
+                            boolean[] moved = { false };
+                            String output = captureOutput(() ->
+                            {
+                                moved[0] = hero.moveTo(x, y);
+                            });
+                            appendLog(log, output);
+
+                            if (moved[0])
+                            {
+                                appendLog(log, "#" + hero.getId()
+                                        + " переместился в (" + x + "," + y + ")");
+                                checkVictory(battle, log);
+                            }
+                            else if (output.isEmpty())
+                            {
+                                appendLog(log, "Перемещение не выполнено");
+                            }
+                            continue;
+                        }
+
+                        if (action.equals("attack"))
+                        {
+                            if (parts.length < 2)
+                            {
+                                appendLog(log, "Формат: attack id");
+                                continue;
+                            }
+
+                            Integer id = parseInt(parts[1]);
+                            if (id == null)
+                            {
+                                appendLog(log, "Формат: attack id");
+                                continue;
+                            }
+
+                            BaseUnit target = battle.getEnemies().find(id);
+                            if (target == null)
+                            {
+                                appendLog(log, "Вражеский юнит #" + id + " не найден");
+                                continue;
+                            }
+
+                            try
+                            {
+                                String output = captureOutput(() -> hero.attack(target));
+                                appendLog(log, output);
+                                checkVictory(battle, log);
+                            }
+                            catch (GameException error)
+                            {
+                                appendLog(log, error.getMessage());
+                            }
+                            continue;
+                        }
+
+                        if (action.equals("cast"))
+                        {
+                            if (parts.length < 2)
+                            {
+                                appendLog(log, "Формат: cast id");
+                                continue;
+                            }
+
+                            Integer id = parseInt(parts[1]);
+                            if (id == null)
+                            {
+                                appendLog(log, "Формат: cast id");
+                                continue;
+                            }
+
+                            if (!(hero instanceof Mage caster))
+                            {
+                                appendLog(log, "Текущий герой не маг");
+                                continue;
+                            }
+
+                            BaseUnit target = findUnitAny(battle, id);
+                            if (target == null)
+                            {
+                                appendLog(log, "Юнит #" + id + " не найден");
+                                continue;
+                            }
+
+                            try
+                            {
+                                String output = captureOutput(() -> caster.castActiveAbility(target));
+                                appendLog(log, output);
+                                checkVictory(battle, log);
+                            }
+                            catch (GameException error)
+                            {
+                                appendLog(log, error.getMessage());
+                            }
+                            continue;
+                        }
+
+                        appendLog(log, "Неизвестная команда: " + action);
+                    }
+                }
+
+                if (!running)
+                {
+                    chooseLevel = true;
+                    continue;
+                }
+
+                if (battle.isFinished())
+                {
+                    view.draw(battle, log);
+
+                    if (battle.getWinner() == Side.PLAYER)
+                        System.out.println("\n=== ПОБЕДА ИГРОКА ===");
+                    else if (battle.getWinner() == Side.ENEMY)
+                        System.out.println("\n=== ПОРАЖЕНИЕ ===");
+                    else
+                        System.out.println("\n=== БОЙ ЗАВЕРШЁН ===");
+
+                    int choice = showAfterBattleMenu(input);
+                    if (choice == 0)
+                        break;
+                    if (choice == 2)
+                        chooseLevel = true;
                 }
             }
-        });
+        }
+        catch (Exception error)
+        {
+            System.out.println("Ошибка: " + error.getMessage());
+            exitCode = 1;
+        }
 
-        System.out.println("  применения способностей:");
-        abilityUses.forEach((name, count) -> System.out.println("    " + name + ": " + count));
-
-        int totalDamage = events.stream()
-                .mapToInt(event -> switch (event)
-                {
-                    case AttackEvent attack -> attack.damage();
-                    case MoveEvent move -> 0;
-                    case CastEvent cast -> 0;
-                })
-                .sum();
-        System.out.println("  суммарный урон: " + totalDamage);
-
-        System.out.println("\n4. Лечение");
-
-        BaseUnit weakest = players.findWeakest();
-        if (weakest != null)
-            System.out.println("  меньше всего HP у союзника: " + weakest);
-
-        BaseUnit strongest = enemies.findStrongest();
-        if (strongest != null)
-            System.out.println("  больше всего HP у врага: " + strongest);
-
-        BaseUnit byId = players.find(warrior.getId());
-        if (byId != null)
-            System.out.println("  поиск по id " + warrior.getId() + ": " + byId);
-
-        BaseUnit byPos = players.find(new Position(2, 1));
-        if (byPos != null)
-            System.out.println("  поиск по позиции (2, 1): " + byPos);
-        
-        List<Integer> healths = players.getHealths();
-        System.out.print("  здоровье отряда: ");
-        printAll(healths);
-
-        List<BaseUnit> wounded = players.getUnits().stream()
-                .filter(unit -> unit.isAlive() && unit.getHealth() < unit.getMaxHealth())
-                .collect(Collectors.toCollection(ArrayList::new));
-
-        wounded.sort(Comparator.comparingInt(BaseUnit::getHealth));
-
-        System.out.print("  кого лечить первым: ");
-        wounded.forEach(unit -> System.out.print("#" + unit.getId()
-                + "(" + unit.getHealth() + ") "));
-        System.out.println();
-
-        List<Integer> aliveIds = players.getUnits().stream()
-                .filter(BaseUnit::isAlive)
-                .map(BaseUnit::getId)
-                .toList();
-        System.out.print("  живые: ");
-        aliveIds.forEach(id -> System.out.print("#" + id + "; "));
-        System.out.println();
-
-        System.out.println("  враги ещё живы: " + enemies.hasAliveUnits());
-
-        System.out.println("\n5. Захват переменных");
-
-        int healThreshold = 120;
-        Predicate<BaseUnit> byValue = unit ->
-                unit.isAlive() && unit.getHealth() < healThreshold;
-        // healThreshold = 160; // не скомпилируется: переменная должна быть effectively final
-        int changedThreshold = 160;
-        Predicate<BaseUnit> byChangedThreshold = unit ->
-                unit.isAlive() && unit.getHealth() < changedThreshold;
-
-        System.out.println("  порог 120 (захват effectively final): "
-                + players.getUnits().stream().filter(byValue).count());
-        System.out.println("  порог 160 (другая effectively final переменная): "
-                + players.getUnits().stream().filter(byChangedThreshold).count());
-
-        warrior.addEffect(EffectType.POISON, 1, 15);
-        warrior.beginTurn();
-        warrior.endTurn();
-        System.out.println("  отравление после конца хода: "
-                + warrior.hasEffect(EffectType.POISON));
-
-        System.out.println("\n6. Обобщённая лямбда");
-        System.out.print("  ArrayList<Integer>: ");
-        printAll(healths);
-        System.out.print("  LinkedList<Integer>: ");
-        printAll(turnQueue);
+        if (exitCode != 0)
+            System.exit(exitCode);
     }
 }

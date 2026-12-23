@@ -13,6 +13,16 @@ public final class Position implements Comparable<Position>
         this.y = y;
     }
 
+    public int getX()
+    {
+        return x;
+    }
+
+    public int getY()
+    {
+        return y;
+    }
+
     public Position plus(Position offset)
     {
         return new Position(x + offset.x, y + offset.y);

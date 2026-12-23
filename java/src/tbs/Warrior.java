@@ -28,6 +28,6 @@ public final class Warrior extends BaseHero
     @Override
     public String describe()
     {
-        return super.describe() + ", ближний бой";
+        return "#" + getId() + " Воин (" + sideName() + ")";
     }
 }

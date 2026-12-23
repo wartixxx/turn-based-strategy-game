@@ -1,8 +1,12 @@
 package tbs;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Field
 {
     private final int size;
+    private final List<Position> occupied = new ArrayList<>();
 
     public Field(int size)
     {
@@ -28,10 +32,28 @@ public class Field
         return Math.sqrt(dx * dx + dy * dy);
     }
 
+    public boolean isFree(Position pos)
+    {
+        return pos != null
+                && isInside(pos.getX(), pos.getY())
+                && !occupied.contains(pos);
+    }
+
+    public void occupy(Position pos)
+    {
+        if (!isFree(pos))
+            throw new IllegalArgumentException("cell must be inside the field and free");
+        occupied.add(pos);
+    }
+
+    public void vacate(Position pos)
+    {
+        occupied.remove(pos);
+    }
+
     @Override
     public String toString()
     {
         return "Field(" + size + "x" + size + ")";
     }
-    
 }

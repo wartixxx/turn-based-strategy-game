@@ -1,5 +1,7 @@
 package tbs;
 
+import java.util.List;
+
 public final class Mage extends BaseHero
 {
     private static final int MAX_MANA = 150;
@@ -29,7 +31,7 @@ public final class Mage extends BaseHero
     {
         return "маг";
     }
-    
+
     @Override
     public Mage copy()
     {
@@ -45,12 +47,29 @@ public final class Mage extends BaseHero
         return ability != null ? ability.getName() : "нет";
     }
 
+    @Override
+    public void beginTurn()
+    {
+        super.beginTurn();
+        lastAbilityName = "";
+    }
+
     public void selectAbility(Ability ability)
     {
         if (ability == null)
             return;
         System.out.println("Mage #" + getId() + " выбирает способность: " + ability.getName());
         this.ability = ability;
+    }
+
+    public static List<Ability> getAvailableAbilities()
+    {
+        return List.of(
+                new HealAbility(),
+                new FreezeAbility(),
+                new SnakeBiteAbility(),
+                new ExplosionAbility(),
+                new ElectricChargeAbility());
     }
 
     public void castActiveAbility(BaseUnit target)
@@ -64,6 +83,8 @@ public final class Mage extends BaseHero
             throw new HeroCannotActException("оглушён");
         if (hasEffect(EffectType.WEAKNESS))
             throw new HeroCannotActException("бессилен");
+        if (getActionPoints() <= 0)
+            throw new HeroCannotActException("нет очков действия");
 
         if (target == null || !target.isAlive())
             throw new InvalidTargetException("цель уже мертва");
@@ -93,10 +114,11 @@ public final class Mage extends BaseHero
 
         mana -= cost;
         ability.apply(effectTarget);
+        spendActionPoint();
         lastAbilityName = ability.getName();
 
-        System.out.println("Mage #" + getId() + " применяет «" + ability.getName()
-                + "» на юните #" + target.getId());
+        System.out.println(describe() + " применяет «" + ability.getName()
+                + "» на юнита #" + target.getId());
     }
 
     public void restoreMana()
@@ -107,7 +129,6 @@ public final class Mage extends BaseHero
     @Override
     public String describe()
     {
-        return super.describe() + ", мана " + mana + "/" + MAX_MANA
-             + ", способность: " + getAbilityName();
+        return "#" + getId() + " Маг (" + sideName() + ")";
     }
 }
