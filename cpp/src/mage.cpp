@@ -1,5 +1,9 @@
 #include "mage.hpp"
+#include "electricChargeAbility.hpp"
+#include "explosionAbility.hpp"
+#include "freezeAbility.hpp"
 #include "healAbility.hpp"
+#include "snakeBiteAbility.hpp"
 #include "gameError.hpp"
 
 #include <iostream>
@@ -64,7 +68,7 @@ Mage& Mage::operator=(Mage&& other) noexcept
     BaseHero::operator=(std::move(other));
     m_mana = other.m_mana;
     m_maxMana = other.m_maxMana;
-     m_ability = std::move(other.m_ability);
+    m_ability = std::move(other.m_ability);
     m_lastAbilityName = std::move(other.m_lastAbilityName);
     other.m_mana = 0;
 
@@ -97,6 +101,12 @@ std::string Mage::GetAbilityName() const
     return m_ability ? m_ability->GetName() : std::string{ "нет" };
 }
 
+void Mage::BeginTurn()
+{
+    BaseHero::BeginTurn();
+    m_lastAbilityName.clear();
+}
+
 void Mage::SelectAbility(std::unique_ptr<IAbility> ability)
 {
     if (!ability)
@@ -106,18 +116,31 @@ void Mage::SelectAbility(std::unique_ptr<IAbility> ability)
     m_ability = std::move(ability);
 }
 
-void Mage::CastActiveAbility(BaseUnit &target)
+std::vector<std::unique_ptr<IAbility>> Mage::GetAvailableAbilities()
+{
+    std::vector<std::unique_ptr<IAbility>> abilities;
+    abilities.push_back(std::make_unique<HealAbility>());
+    abilities.push_back(std::make_unique<FreezeAbility>());
+    abilities.push_back(std::make_unique<SnakeBiteAbility>());
+    abilities.push_back(std::make_unique<ExplosionAbility>());
+    abilities.push_back(std::make_unique<ElectricChargeAbility>());
+    return abilities;
+}
+
+void Mage::CastActiveAbility(BaseUnit& target)
 {
     if (!IsAlive())
         throw HeroCannotAct{ "маг мертв" };
     if (!m_ability)
         throw GameError{ "способность не выбрана" };
-    
+
     if (HasEffect(EffectType::eStun))
         throw HeroCannotAct{ "оглушен" };
     if (HasEffect(EffectType::eWeakness))
         throw HeroCannotAct{ "бессилен" };
-    
+    if (GetActionPoints() <= 0)
+        throw HeroCannotAct{ "нет очков действия" };
+
     if (!target.IsAlive())
         throw InvalidTarget{ "цель уже мертва" };
 
@@ -133,8 +156,8 @@ void Mage::CastActiveAbility(BaseUnit &target)
     const double dy = target.GetPosY() - GetPosY();
     const double distance = std::sqrt(dx * dx + dy * dy);
     if (distance > m_ability->GetRange())
-        throw TargetOutOfRange{ distance, m_ability->GetRange()};
-    
+        throw TargetOutOfRange{ distance, m_ability->GetRange() };
+
     if (m_ability->GetName() == m_lastAbilityName)
         throw SameAbilityTwice{ m_ability->GetName() };
 
@@ -144,9 +167,10 @@ void Mage::CastActiveAbility(BaseUnit &target)
 
     m_mana -= cost;
     m_ability->Apply(*effectTarget);
+    SpendActionPoint();
     m_lastAbilityName = m_ability->GetName();
 
-    std::cout << "Mage #" << GetId() << " применяет «" << m_ability->GetName()
+    std::cout << Describe() << " применяет «" << m_ability->GetName()
               << "» на юнита #" << target.GetId() << '\n';
 }
 
@@ -157,9 +181,8 @@ void Mage::RestoreMana()
 
 std::string Mage::Describe() const
 {
-    return BaseHero::Describe()
-         + ", мана " + std::to_string(m_mana) + "/" + std::to_string(m_maxMana)
-         + ", способность: " + GetAbilityName();
+    const std::string side{ ToString(GetSide()) };
+    return "#" + std::to_string(GetId()) + " Маг (" + side + ")";
 }
 
 std::unique_ptr<BaseUnit> Mage::Clone() const

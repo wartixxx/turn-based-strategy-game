@@ -26,7 +26,8 @@ std::unique_ptr<BaseUnit> Archer::Clone() const
 
 std::string Archer::Describe() const
 {
-    return BaseHero::Describe() + ", дальний бой";
+    const std::string side{ ToString(GetSide()) };
+    return "#" + std::to_string(GetId()) + " Лучник (" + side + ")";
 }
 
 }  // namespace tbs

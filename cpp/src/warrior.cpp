@@ -26,7 +26,8 @@ std::unique_ptr<BaseUnit> Warrior::Clone() const
 
 std::string Warrior::Describe() const
 {
-    return BaseHero::Describe() + ", ближний бой";
+    const std::string side{ ToString(GetSide()) };
+    return "#" + std::to_string(GetId()) + " Воин (" + side + ")";
 }
 
 }  // namespace tbs

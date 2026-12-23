@@ -1,11 +1,13 @@
 #include "baseUnit.hpp"
 #include "field.hpp"
+#include "gameError.hpp"
 #include "position.hpp"
+
+#include <algorithm>
 #include <iostream>
 #include <stdexcept>
-#include <algorithm>
 
-namespace tbs 
+namespace tbs
 {
 
 int BaseUnit::s_nextId = 0;
@@ -43,11 +45,14 @@ BaseUnit::BaseUnit(int maxHealth, int attackDamage, double attackRange, int posX
         throw std::invalid_argument("attack damage must be non-negative");
     if (attackRange <= 0.0)
         throw std::invalid_argument("attack range must be positive");
+
     const auto locked = field.lock();
     if (!locked)
         throw std::invalid_argument("field must not be null");
     if (!locked->IsInside(posX, posY))
         throw std::invalid_argument("position is outside the field");
+
+    locked->Occupy(Position{ posX, posY });
 
     ++s_createCount;
     std::cout << "BaseUnit создан, id=" << m_id << "\n";
@@ -68,7 +73,7 @@ BaseUnit::BaseUnit(const BaseUnit& other)
     std::cout << "BaseUnit копирован, id=" << m_id << " из id=" << other.m_id << "\n";
 }
 
-BaseUnit::BaseUnit(BaseUnit&& other) noexcept  
+BaseUnit::BaseUnit(BaseUnit&& other) noexcept
     : m_id{ other.m_id }
     , m_health{ other.m_health }
     , m_maxHealth{ other.m_maxHealth }
@@ -83,7 +88,7 @@ BaseUnit::BaseUnit(BaseUnit&& other) noexcept
     other.m_health = 0;
 
     ++s_createCount;
-    std::cout << "BaseUnit перемещен, id=" <<m_id << "\n";
+    std::cout << "BaseUnit перемещен, id=" << m_id << "\n";
 }
 
 BaseUnit& BaseUnit::operator=(const BaseUnit& other)
@@ -104,7 +109,8 @@ BaseUnit& BaseUnit::operator=(const BaseUnit& other)
     return *this;
 }
 
-BaseUnit& BaseUnit::operator=(BaseUnit&& other) noexcept{
+BaseUnit& BaseUnit::operator=(BaseUnit&& other) noexcept
+{
     if (this == &other)
         return *this;
 
@@ -129,23 +135,28 @@ BaseUnit::~BaseUnit() noexcept
     std::cout << "BaseUnit уничтожен, id=" << m_id << "\n";
 }
 
-std::string BaseUnit::CommonInfo() const
-{
-    const std::string side{ ToString(m_side) };
-    return "Юнит #" + std::to_string(m_id) + " [" + side + "] HP " + std::to_string(m_health) + "/" + std::to_string(m_maxHealth);
-}
-
 bool BaseUnit::MoveInField(int x, int y)
 {
     const auto field = m_field.lock();
-    if(!field)
+    if (!field)
         return false;
-    if(!field->IsInside(x, y))
+
+    const Position destination{ x, y };
+    if (!field->IsFree(destination))
         return false;
+
+    field->Occupy(destination);
+    field->Vacate(GetPosition());
 
     m_posX = x;
     m_posY = y;
     return true;
+}
+
+bool BaseUnit::IsCellFree(int x, int y) const
+{
+    const auto field = m_field.lock();
+    return field && field->IsFree(Position{ x, y });
 }
 
 void BaseUnit::RestoreHealth(int amount)
@@ -164,7 +175,16 @@ void BaseUnit::TakeDamage(int damage)
 {
     if (damage < 0)
         throw std::invalid_argument("damage must be non-negative");
+    if (!IsAlive())
+        return;
+
     m_health = std::max(m_health - damage, 0);
+
+    if (!IsAlive())
+    {
+        if (const auto field = m_field.lock())
+            field->Vacate(GetPosition());
+    }
 }
 
 bool BaseUnit::IsInRange(int x, int y) const
@@ -175,7 +195,37 @@ bool BaseUnit::IsInRange(int x, int y) const
     return field->Distance(m_posX, m_posY, x, y) <= m_attackRange;
 }
 
-bool BaseUnit::IsEnemy(const BaseUnit &other) const
+bool BaseUnit::CanReach(const BaseUnit& target) const
+{
+    if (!IsAlive() || !target.IsAlive())
+        return false;
+    return IsInRange(target.GetPosX(), target.GetPosY());
+}
+
+void BaseUnit::Attack(BaseUnit& target)
+{
+    if (!IsAlive())
+        throw GameError{ "юнит #" + std::to_string(GetId()) + " мёртв и не может атаковать" };
+    if (!target.IsAlive())
+        throw InvalidTarget{ "цель уже мертва" };
+    if (!IsEnemy(target))
+        throw InvalidTarget{ "юнит #" + std::to_string(target.GetId()) + " не враг" };
+
+    if (!CanReach(target))
+    {
+        const auto field = m_field.lock();
+        const double distance = field
+            ? field->Distance(m_posX, m_posY, target.GetPosX(), target.GetPosY())
+            : 0.0;
+        throw TargetOutOfRange{ distance, m_attackRange };
+    }
+
+    std::cout << Describe() << " атакует " << target.Describe()
+              << ": урон " << m_attackDamage << '\n';
+    target.TakeDamage(m_attackDamage);
+}
+
+bool BaseUnit::IsEnemy(const BaseUnit& other) const
 {
     return m_side != other.m_side;
 }
@@ -217,7 +267,7 @@ int BaseUnit::GetPosY() const
 
 Position BaseUnit::GetPosition() const
 {
-    return Position{m_posX, m_posY };
+    return Position{ m_posX, m_posY };
 }
 
 Side BaseUnit::GetSide() const
@@ -230,9 +280,14 @@ int BaseUnit::GetCreatedCount()
     return s_createCount;
 }
 
+void BaseUnit::ResetIdCounter()
+{
+    s_nextId = 0;
+}
+
 std::ostream& operator<<(std::ostream& out, const BaseUnit& unit)
 {
     return out << unit.Describe();
 }
 
-} // namespace tbs
+}  // namespace tbs

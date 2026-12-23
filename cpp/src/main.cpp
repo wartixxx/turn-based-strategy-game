@@ -1,304 +1,465 @@
-#include "archer.hpp"
 #include "baseHero.hpp"
 #include "baseUnit.hpp"
-#include "effectType.hpp"
-#include "field.hpp"
-#include "freezeAbility.hpp"
-#include "healAbility.hpp"
+#include "battle.hpp"
+#include "consoleView.hpp"
+#include "gameError.hpp"
+#include "level.hpp"
+#include "levelLoader.hpp"
 #include "mage.hpp"
-#include "position.hpp"
-#include "side.hpp"
 #include "squad.hpp"
-#include "tower.hpp"
-#include "warrior.hpp"
 
-#include <algorithm>
+#include <cstddef>
 #include <functional>
 #include <iostream>
-#include <iterator>
-#include <list>
-#include <map>
 #include <memory>
-#include <numeric>
-#include <ranges>
+#include <sstream>
 #include <string>
-#include <variant>
 #include <vector>
+
+#ifndef LEVELS_DIR
+#define LEVELS_DIR "cpp/levels"
+#endif
 
 namespace
 {
 
-struct AttackEvent
+constexpr std::size_t kMaxLogLines = 8;
+constexpr int kLevelCount = 2;
+
+std::string CaptureOutput(const std::function<void()>& action)
 {
-    int m_attackerId{};
-    int m_targetId{};
-    int m_damage{};
-};
+    std::cout.flush();
 
-struct MoveEvent
-{
-    int m_unitId{};
-    tbs::Position m_to{};
-};
+    std::ostringstream buffer;
+    std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
 
-struct CastEvent
-{
-    int m_casterId{};
-    std::string m_ability{};
-    int m_targetId{};
-};
-
-using BattleEvent = std::variant<AttackEvent, MoveEvent, CastEvent>;
-
-template <typename... Handlers>
-struct Overloaded : Handlers...
-{
-    using Handlers::operator()...;
-};
-
-template <typename... Handlers>
-Overloaded(Handlers...) -> Overloaded<Handlers...>;
-
-struct DamageCalculator
-{
-    std::function<int(const tbs::BaseUnit&, const tbs::BaseUnit&)> m_rule;
-
-    [[nodiscard]] int Calculate(const tbs::BaseUnit& attacker, const tbs::BaseUnit& target) const
+    try
     {
-        return m_rule(attacker, target);
+        action();
+        std::cout.flush();
     }
-};
+    catch (...)
+    {
+        std::cout.rdbuf(old);
+        throw;
+    }
+
+    std::cout.rdbuf(old);
+    return buffer.str();
+}
+
+void AppendLog(std::vector<tbs::LogLine>& log, const std::string& text, bool autoTurn = false)
+{
+    std::istringstream stream{ text };
+    std::string line;
+    bool lastEnemy = false;
+
+    while (std::getline(stream, line))
+    {
+        if (!line.empty() && line.back() == '\r')
+            line.pop_back();
+        if (line.empty())
+            continue;
+
+        bool enemy = false;
+        if (autoTurn)
+        {
+            if (line.find("(враг)") != std::string::npos)
+                enemy = true;
+            else if (line.find("(игрок)") != std::string::npos)
+                enemy = false;
+            else if (line.rfind("Победа", 0) == 0 || line.rfind("Поражение", 0) == 0)
+                enemy = false;
+            else if (line.size() >= 2 && line[0] == ' ' && line[1] == ' ')
+                enemy = lastEnemy;
+        }
+        lastEnemy = enemy;
+
+        log.push_back(tbs::LogLine{ line, enemy });
+    }
+
+    if (log.size() > kMaxLogLines)
+    {
+        const auto excess = static_cast<std::ptrdiff_t>(log.size() - kMaxLogLines);
+        log.erase(log.begin(), log.begin() + excess);
+    }
+}
+
+tbs::BaseUnit* FindUnitAny(tbs::Battle& battle, int id)
+{
+    if (tbs::BaseUnit* unit = battle.GetPlayers().Find(id))
+        return unit;
+    return battle.GetEnemies().Find(id);
+}
+
+int ShowLevelMenu()
+{
+    std::cout << "\033[2J\033[H";
+    std::cout << "=== Выбор уровня ===\n";
+    for (int level = 1; level <= kLevelCount; ++level)
+        std::cout << level << ". Уровень " << level << '\n';
+    std::cout << "0. Выход\n";
+
+    while (true)
+    {
+        std::cout << "> " << std::flush;
+        std::string line;
+        if (!std::getline(std::cin, line))
+            return 0;
+
+        std::istringstream stream{ line };
+        int choice{};
+        if (stream >> choice && choice >= 0 && choice <= kLevelCount)
+            return choice;
+
+        std::cout << "Введите 0, 1 или 2.\n";
+    }
+}
+
+int ShowAfterBattleMenu()
+{
+    std::cout << "\n1. Сыграть ещё раз\n"
+              << "2. Выбрать уровень\n"
+              << "0. Выход\n";
+
+    while (true)
+    {
+        std::cout << "> " << std::flush;
+        std::string line;
+        if (!std::getline(std::cin, line))
+            return 0;
+
+        std::istringstream stream{ line };
+        int choice{};
+        if (stream >> choice && choice >= 0 && choice <= 2)
+            return choice;
+
+        std::cout << "Введите 0, 1 или 2.\n";
+    }
+}
 
 }  // namespace
 
 int main()
 {
-    std::cout << std::boolalpha;
+    using namespace tbs;
 
-    auto field = std::make_shared<tbs::Field>(10);
-    tbs::Squad players{ tbs::Side::ePlayer, field };
-    tbs::Squad enemies{ tbs::Side::eEnemy, field };
+    std::unique_ptr<Battle> battle;
+    std::unique_ptr<Level> level;
+    int exitCode = 0;
 
-    tbs::BaseUnit& warrior = players.CreateWarrior(1, 1);
-    tbs::BaseUnit& archer = players.CreateArcher(2, 1);
-    tbs::BaseUnit& mage = players.CreateMage(1, 3);
-    tbs::BaseUnit& tower = enemies.CreateTower(9, 9);
-
-    warrior.TakeDamage(60);
-    archer.TakeDamage(30);
-
-    const auto printAll = [](const auto& container)
+    try
     {
-        std::ranges::for_each(container, [](const auto& element)
+        int selectedLevel = 0;
+        bool chooseLevel = true;
+
+        while (true)
         {
-            std::cout << element << "; ";
-        });
-        std::cout << '\n';
-    };
-
-    std::cout << "\n1. Отряд игрока\n";
-    std::ranges::for_each(players.GetUnits(), [](const std::unique_ptr<tbs::BaseUnit>& unit)
-    {
-        std::cout << "  " << *unit << '\n';
-    });
-
-    std::cout << "\n2. Очередь ходов\n";
-    std::list<int> turnQueue{ warrior.GetId(), archer.GetId(), mage.GetId(), tower.GetId() };
-    std::cout << "  очередь: ";
-    printAll(turnQueue);
-
-    std::vector<int> turnSnapshot;
-    std::ranges::copy(turnQueue, std::back_inserter(turnSnapshot));
-    std::cout << "  снимок очереди: ";
-    printAll(turnSnapshot);
-
-    const auto mageTurn = std::ranges::find(turnQueue, mage.GetId());
-    turnQueue.insert(mageTurn, 999);
-    std::cout << "  подкрепление #999 перед магом: ";
-    printAll(turnQueue);
-
-    std::erase(turnQueue, tower.GetId());
-    std::cout << "  после выбывания башни: ";
-    printAll(turnQueue);
-
-    const auto units = players.GetUnits();
-    std::cout << "  суммарное здоровье отряда: " << tbs::TotalHealth(units) << '\n';
-    std::cout << "  здоровье первых двух юнитов: " << tbs::TotalHealth(units.first(2)) << '\n';
-
-    std::cout << "\n3. Бой\n";
-
-    DamageCalculator calculator{
-        [](const tbs::BaseUnit& attacker, const tbs::BaseUnit&)
-        {
-            return attacker.GetAttackDamage();
-        }
-    };
-    const int normalDamage = calculator.Calculate(warrior, tower);
-
-    calculator.m_rule = [](const tbs::BaseUnit& attacker, const tbs::BaseUnit&)
-    {
-        return attacker.GetAttackDamage() / 2;
-    };
-    const int weakDamage = calculator.Calculate(warrior, tower);
-
-    calculator.m_rule = [](const tbs::BaseUnit& attacker, const tbs::BaseUnit&)
-    {
-        return std::max(1, attacker.GetAttackDamage() - 10);
-    };
-    const int armoredDamage = calculator.Calculate(warrior, tower);
-
-    std::cout << "  урон: обычный " << normalDamage
-              << ", при бессилии " << weakDamage
-              << ", с защитой 10 " << armoredDamage << '\n';
-
-    const tbs::HealAbility healAbility;
-    const tbs::FreezeAbility freezeAbility;
-
-    const std::vector<BattleEvent> events{
-        AttackEvent{ warrior.GetId(), tower.GetId(), normalDamage },
-        MoveEvent{ archer.GetId(), tbs::Position{ 3, 1 } },
-        CastEvent{ mage.GetId(), healAbility.GetName(), warrior.GetId() },
-        CastEvent{ mage.GetId(), freezeAbility.GetName(), tower.GetId() },
-        AttackEvent{ warrior.GetId(), tower.GetId(), normalDamage },
-    };
-
-    std::map<std::string, int> abilityUses;
-    std::ranges::for_each(events, [&abilityUses](const BattleEvent& event)
-    {
-        std::visit(Overloaded{
-            [](const AttackEvent& attack)
+            if (chooseLevel)
             {
-                std::cout << "  атака: #" << attack.m_attackerId
-                          << " → #" << attack.m_targetId
-                          << ", урон " << attack.m_damage << '\n';
-            },
-            [](const MoveEvent& move)
-            {
-                std::cout << "  перемещение: #" << move.m_unitId
-                          << " → " << move.m_to << '\n';
-            },
-            [&abilityUses](const CastEvent& cast)
-            {
-                std::cout << "  способность: " << cast.m_ability
-                          << " (маг #" << cast.m_casterId
-                          << " → #" << cast.m_targetId << ")\n";
-                ++abilityUses[cast.m_ability];
+                selectedLevel = ShowLevelMenu();
+                if (selectedLevel == 0)
+                    break;
+                chooseLevel = false;
             }
-        }, event);
-    });
 
-    std::cout << "  применения способностей:\n";
-    std::ranges::for_each(abilityUses, [](const auto& entry)
-    {
-        std::cout << "    " << entry.first << ": " << entry.second << '\n';
-    });
-
-    const int totalDamage = std::accumulate(events.begin(), events.end(), 0,
-        [](int sum, const BattleEvent& event)
-        {
-            return sum + std::visit([](const auto& concrete)
+            (void)CaptureOutput([&]
             {
-                if constexpr (requires { concrete.m_damage; })
-                    return concrete.m_damage;
+                battle.reset();
+                level.reset();
+            });
+
+            const std::string levelPath = std::string{ LEVELS_DIR }
+                + "/level" + std::to_string(selectedLevel) + ".txt";
+            level = std::make_unique<Level>(LoadLevel(levelPath));
+
+            battle = std::make_unique<Battle>(42);
+            (void)CaptureOutput([&]
+            {
+                battle->Start(*level);
+            });
+
+            ConsoleView view{ selectedLevel };
+            std::vector<LogLine> log;
+
+            bool running = true;
+
+            while (running && !battle->IsFinished())
+            {
+                while (!battle->IsFinished() && battle->GetCurrentUnit() == nullptr)
+                {
+                    const std::string output = CaptureOutput([&battle]
+                    {
+                        battle->NextTurn();
+                    });
+                    AppendLog(log, output, true);
+                }
+
+                if (battle->IsFinished())
+                    break;
+
+                bool endTurn = false;
+
+                while (running && !endTurn && !battle->IsFinished())
+                {
+                    view.Draw(*battle, log);
+
+                    BaseUnit* current = battle->GetCurrentUnit();
+                    if (current == nullptr)
+                        break;
+
+                    std::cout << "> " << std::flush;
+
+                    std::string commandLine;
+                    if (!std::getline(std::cin, commandLine))
+                    {
+                        running = false;
+                        break;
+                    }
+
+                    std::istringstream command{ commandLine };
+                    std::string action;
+                    command >> action;
+
+                    if (action.empty())
+                        continue;
+
+                    if (action == "quit" || action == "exit")
+                    {
+                        running = false;
+                        break;
+                    }
+
+                    if (action == "end")
+                    {
+                        const std::string output = CaptureOutput([&battle]
+                        {
+                            battle->NextTurn();
+                        });
+                        AppendLog(log, output, true);
+                        endTurn = true;
+                        continue;
+                    }
+
+                    auto* hero = dynamic_cast<BaseHero*>(current);
+                    if (hero == nullptr)
+                    {
+                        AppendLog(log, "Сейчас ходит не герой");
+                        continue;
+                    }
+
+                    const auto checkVictory = [&battle, &log]
+                    {
+                        const std::string output = CaptureOutput([&battle]
+                        {
+                            (void)battle->CheckVictory();
+                        });
+                        AppendLog(log, output);
+                    };
+
+                    if (action == "select")
+                    {
+                        std::string what;
+                        int id{};
+                        if (!(command >> what >> id) || what != "ability")
+                        {
+                            AppendLog(log, "Формат: select ability id");
+                            continue;
+                        }
+
+                        BaseUnit* target = battle->GetPlayers().Find(id);
+                        auto* mage = dynamic_cast<Mage*>(target);
+                        if (mage == nullptr)
+                        {
+                            AppendLog(log, "Маг игрока #" + std::to_string(id) + " не найден");
+                            continue;
+                        }
+                        if (!mage->IsAlive())
+                        {
+                            AppendLog(log, "Маг #" + std::to_string(id) + " мёртв");
+                            continue;
+                        }
+
+                        auto abilities = Mage::GetAvailableAbilities();
+                        std::cout << "\nСпособности для " << mage->Describe() << ":\n";
+                        for (std::size_t i = 0; i < abilities.size(); ++i)
+                        {
+                            const IAbility& ability = *abilities[i];
+                            std::cout << "  " << (i + 1) << ". " << ability.GetName()
+                                      << " | мана " << ability.GetManaCost()
+                                      << " | дальность " << ability.GetRange()
+                                      << " | " << (ability.TargetsAllies() ? "союзник" : "враг") << '\n';
+                        }
+                        std::cout << "Введите номер способности: " << std::flush;
+
+                        std::string choiceLine;
+                        if (!std::getline(std::cin, choiceLine))
+                        {
+                            running = false;
+                            break;
+                        }
+
+                        std::istringstream choiceStream{ choiceLine };
+                        int choice{};
+                        if (!(choiceStream >> choice) || choice < 1
+                            || static_cast<std::size_t>(choice) > abilities.size())
+                        {
+                            AppendLog(log, "Неверный номер способности");
+                            continue;
+                        }
+
+                        auto ability = std::move(abilities[static_cast<std::size_t>(choice - 1)]);
+                        const std::string output = CaptureOutput([&]
+                        {
+                            mage->SelectAbility(std::move(ability));
+                        });
+                        AppendLog(log, output);
+                        continue;
+                    }
+
+                    if (action == "move")
+                    {
+                        int x{};
+                        int y{};
+                        if (!(command >> x >> y))
+                        {
+                            AppendLog(log, "Формат: move x y");
+                            continue;
+                        }
+
+                        bool moved = false;
+                        const std::string output = CaptureOutput([&]
+                        {
+                            moved = hero->MoveTo(x, y);
+                        });
+                        AppendLog(log, output);
+
+                        if (moved)
+                        {
+                            AppendLog(log, "#" + std::to_string(hero->GetId())
+                                + " переместился в (" + std::to_string(x) + "," + std::to_string(y) + ")");
+                            checkVictory();
+                        }
+                        else if (output.empty())
+                        {
+                            AppendLog(log, "Перемещение не выполнено");
+                        }
+                        continue;
+                    }
+
+                    if (action == "attack")
+                    {
+                        int id{};
+                        if (!(command >> id))
+                        {
+                            AppendLog(log, "Формат: attack id");
+                            continue;
+                        }
+
+                        BaseUnit* target = battle->GetEnemies().Find(id);
+                        if (target == nullptr)
+                        {
+                            AppendLog(log, "Вражеский юнит #" + std::to_string(id) + " не найден");
+                            continue;
+                        }
+
+                        try
+                        {
+                            const std::string output = CaptureOutput([&]
+                            {
+                                hero->Attack(*target);
+                            });
+                            AppendLog(log, output);
+                            checkVictory();
+                        }
+                        catch (const GameError& error)
+                        {
+                            AppendLog(log, error.what());
+                        }
+                        continue;
+                    }
+
+                    if (action == "cast")
+                    {
+                        int id{};
+                        if (!(command >> id))
+                        {
+                            AppendLog(log, "Формат: cast id");
+                            continue;
+                        }
+
+                        auto* mage = dynamic_cast<Mage*>(hero);
+                        if (mage == nullptr)
+                        {
+                            AppendLog(log, "Текущий герой не маг");
+                            continue;
+                        }
+
+                        BaseUnit* target = FindUnitAny(*battle, id);
+                        if (target == nullptr)
+                        {
+                            AppendLog(log, "Юнит #" + std::to_string(id) + " не найден");
+                            continue;
+                        }
+
+                        try
+                        {
+                            const std::string output = CaptureOutput([&]
+                            {
+                                mage->CastActiveAbility(*target);
+                            });
+                            AppendLog(log, output);
+                            checkVictory();
+                        }
+                        catch (const GameError& error)
+                        {
+                            AppendLog(log, error.what());
+                        }
+                        continue;
+                    }
+
+                    AppendLog(log, "Неизвестная команда: " + action);
+                }
+            }
+
+            if (!running)
+            {
+                chooseLevel = true;
+                continue;
+            }
+
+            if (battle->IsFinished())
+            {
+                view.Draw(*battle, log);
+
+                if (battle->GetWinner() == Side::ePlayer)
+                    std::cout << "\n=== ПОБЕДА ИГРОКА ===\n";
+                else if (battle->GetWinner() == Side::eEnemy)
+                    std::cout << "\n=== ПОРАЖЕНИЕ ===\n";
                 else
-                    return 0;
-            }, event);
-        });
-    std::cout << "  суммарный урон: " << totalDamage << '\n';
+                    std::cout << "\n=== БОЙ ЗАВЕРШЁН ===\n";
 
-    std::cout << "\n4. Лечение\n";
-
-    if (const auto* weakest = players.FindWeakest())
-        std::cout << "  меньше всего HP у союзника: " << *weakest << '\n';
-
-    if (const auto* strongest = enemies.FindStrongest())
-        std::cout << "  больше всего HP у врага: " << *strongest << '\n';
-
-    if (const auto* byId = players.Find(warrior.GetId()))
-        std::cout << "  поиск по id " << warrior.GetId() << ": " << *byId << '\n';
-
-    if (const auto* byPos = players.Find(tbs::Position{ 2, 1 }))
-        std::cout << "  поиск по позиции (2, 1): " << *byPos << '\n';
-    
-        const auto healths = players.GetHealths();
-    std::cout << "  здоровье отряда: ";
-    printAll(healths);
-
-    std::vector<const tbs::BaseUnit*> wounded;
-    std::ranges::copy_if(
-        players.GetUnits() | std::views::transform([](const auto& unit)
-        {
-            return unit.get();
-        }),
-        std::back_inserter(wounded),
-        [](const tbs::BaseUnit* unit)
-        {
-            return unit->IsAlive() && unit->GetHealth() < unit->GetMaxHealth();
-        });
-
-    std::ranges::sort(wounded, [](const tbs::BaseUnit* left, const tbs::BaseUnit* right)
+                const int choice = ShowAfterBattleMenu();
+                if (choice == 0)
+                    break;
+                if (choice == 2)
+                    chooseLevel = true;
+            }
+        }
+    }
+    catch (const std::exception& error)
     {
-        return left->GetHealth() < right->GetHealth();
-    });
-
-    std::cout << "  кого лечить первым: ";
-    std::ranges::for_each(wounded, [](const tbs::BaseUnit* unit)
-    {
-        std::cout << "#" << unit->GetId() << "(" << unit->GetHealth() << ") ";
-    });
-    std::cout << '\n';
-
-    auto aliveIds = players.GetUnits()
-        | std::views::filter([](const auto& unit)
-          {
-              return unit->IsAlive();
-          })
-        | std::views::transform([](const auto& unit)
-          {
-              return unit->GetId();
-          });
-    std::cout << "  живые: ";
-    std::ranges::for_each(aliveIds, [](int id)
-    {
-        std::cout << "#" << id << "; ";
-    });
-    std::cout << '\n';
-
-    std::cout << "  враги ещё живы: " << enemies.HasAliveUnits() << '\n';
-
-    std::cout << "\n5. Захват переменных\n";
-
-    int healThreshold = 120;
-    const auto byValue = [healThreshold](const std::unique_ptr<tbs::BaseUnit>& unit)
-    {
-        return unit->IsAlive() && unit->GetHealth() < healThreshold;
-    };
-    const auto byReference = [&healThreshold](const std::unique_ptr<tbs::BaseUnit>& unit)
-    {
-        return unit->IsAlive() && unit->GetHealth() < healThreshold;
-    };
-    healThreshold = 160;
-
-    std::cout << "  порог после изменения: " << healThreshold << '\n';
-    std::cout << "  раненых при пороге 120 (захват по значению): "
-              << std::ranges::count_if(players.GetUnits(), byValue) << '\n';
-    std::cout << "  раненых при пороге 160 (захват по ссылке): "
-              << std::ranges::count_if(players.GetUnits(), byReference) << '\n';
-
-    if (auto* hero = dynamic_cast<tbs::BaseHero*>(&warrior))
-    {
-        hero->AddEffect(tbs::EffectType::ePoison, 1, 15);
-        hero->BeginTurn();
-        hero->EndTurn();
-        std::cout << "  отравление после конца хода: "
-                  << hero->HasEffect(tbs::EffectType::ePoison) << '\n';
+        std::cout << "Ошибка: " << error.what() << '\n';
+        exitCode = 1;
     }
 
-    std::cout << "\n6. Обобщённая лямбда\n";
-    std::cout << "  vector<int>: ";
-    printAll(healths);
-    std::cout << "  list<int>: ";
-    printAll(turnQueue);
+    std::cout.flush();
 
-    return 0;
+    std::ostringstream sink;
+    std::streambuf* old = std::cout.rdbuf(sink.rdbuf());
+    battle.reset();
+    level.reset();
+    std::cout.rdbuf(old);
+
+    return exitCode;
 }

@@ -17,8 +17,17 @@ add_executable(game
     src/squad.cpp
     src/healAbility.cpp
     src/freezeAbility.cpp
+    src/snakeBiteAbility.cpp
+    src/explosionAbility.cpp
+    src/electricChargeAbility.cpp
+    src/turnQueue.cpp
     src/position.cpp
+    src/level.cpp
+    src/levelLoader.cpp
+    src/battle.cpp
+    src/consoleView.cpp
 )
 
 target_include_directories(game PRIVATE include)
 target_compile_options(game PRIVATE -Wall -Wextra -Wpedantic)
+target_compile_definitions(game PRIVATE LEVELS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/levels")
